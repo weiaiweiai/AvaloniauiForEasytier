@@ -73,6 +73,7 @@
                             </Border>
                         </StackPanel>
                         <TextBlock x:Name="DetailInstanceText" Classes="muted" FontSize="11" Text="实例：--" />
+                        <TextBlock x:Name="DetailAddressText" Classes="muted" FontSize="11" Text="虚拟地址：--" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
                         <Button x:Name="StartNetworkButton" Classes="toolbar accent" MinWidth="88" Content="启动网络" />
@@ -110,10 +111,15 @@
                                     <TextBlock Grid.Row="3" Classes="field-label" VerticalAlignment="Center" Text="虚拟网段" />
                                     <StackPanel Grid.Row="3" Grid.Column="1" Spacing="3">
                                         <TextBox x:Name="Ipv4TextBox" Classes="form" PlaceholderText="例如：10.126.0.1/24" />
-                                        <TextBlock Classes="hint" Text="留空则由网络自动分配地址" />
+                                        <TextBlock Classes="hint" Text="关闭 DHCP 时填写静态地址" />
                                     </StackPanel>
-                                    <TextBlock Grid.Row="3" Grid.Column="2" Classes="field-label" VerticalAlignment="Center" Text="本机节点名称" />
-                                    <TextBox x:Name="HostnameTextBox" Grid.Row="3" Grid.Column="3" Classes="form" VerticalAlignment="Top" PlaceholderText="可选" />
+                                    <TextBlock Grid.Row="3" Grid.Column="2" Classes="field-label" VerticalAlignment="Center" Text="地址分配" />
+                                    <StackPanel Grid.Row="3" Grid.Column="3" Spacing="3">
+                                        <ToggleSwitch x:Name="DhcpEnabledToggle" HorizontalAlignment="Left" OffContent="静态" OnContent="DHCP" />
+                                        <TextBlock Classes="hint" Text="开启后由网络自动分配地址" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Row="4" Grid.Column="2" Classes="field-label" VerticalAlignment="Center" Text="本机节点名称" />
+                                    <TextBox x:Name="HostnameTextBox" Grid.Row="4" Grid.Column="3" Classes="form" VerticalAlignment="Top" PlaceholderText="可选" />
                                     <TextBlock Grid.Row="4" Classes="field-label" VerticalAlignment="Center" Text="启动时自动连接" />
                                     <ToggleSwitch x:Name="AutoStartToggle" Grid.Row="4" Grid.Column="1" HorizontalAlignment="Left" OffContent="关闭" OnContent="开启" />
                                 </Grid>

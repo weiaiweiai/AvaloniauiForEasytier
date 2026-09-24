@@ -105,6 +105,7 @@ public static class ApplicationLogging
                     .UseConnectionString(DataType.Sqlite, $"Data Source={_applicationDatabasePath}")
                     .UseAutoSyncStructure(false)
                     .Build();
+                EnsureNetworkProfileDhcpColumn(_freeSql);
                 _freeSql.CodeFirst.SyncStructure<CriticalLogRecord>();
                 _freeSql.CodeFirst.SyncStructure<NetworkProfile>();
                 _freeSql.CodeFirst.SyncStructure<ServerEndpoint>();
@@ -147,6 +148,35 @@ public static class ApplicationLogging
                 logger.Warn(databaseException, "关键日志 SQLite 初始化失败，将仅写入文件和控制台");
             }
         }
+    }
+
+    /// <summary>
+    /// 为已有网络配置数据库补充 DHCP 开关列，并按旧版地址语义迁移默认值。
+    /// </summary>
+    /// <param name="database">应用数据库连接，类型为 IFreeSql，不可为空，必填。</param>
+    private static void EnsureNetworkProfileDhcpColumn(IFreeSql database)
+    {
+        // 新数据库尚未创建 NetworkProfiles 表时交由 FreeSql CodeFirst 创建完整结构。
+        var tableExists = Convert.ToInt32(database.Ado.ExecuteScalar(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'NetworkProfiles'")) > 0;
+        if (!tableExists)
+        {
+            return;
+        }
+
+        // 已存在字段时不重复执行迁移，避免覆盖用户后来手动调整的开关状态。
+        var columnExists = Convert.ToInt32(database.Ado.ExecuteScalar(
+            "SELECT COUNT(*) FROM pragma_table_info('NetworkProfiles') WHERE name = 'DhcpEnabled'")) > 0;
+        if (columnExists)
+        {
+            return;
+        }
+
+        // 旧版本用 Ipv4 是否为空隐式表示 DHCP；新增列先默认开启，再把静态地址配置改为关闭。
+        database.Ado.ExecuteNonQuery(
+            "ALTER TABLE NetworkProfiles ADD COLUMN DhcpEnabled INTEGER NOT NULL DEFAULT 1");
+        database.Ado.ExecuteNonQuery(
+            "UPDATE NetworkProfiles SET DhcpEnabled = 0 WHERE Ipv4 IS NOT NULL AND trim(Ipv4) <> ''");
     }
 
     /// <summary>

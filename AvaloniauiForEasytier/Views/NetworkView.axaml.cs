@@ -54,6 +54,7 @@ public partial class NetworkView : UserControl
         StartNetworkButton.Click += StartNetworkButton_Click;
         DeleteNetworkButton.Click += DeleteNetworkButton_Click;
         SaveProfileButton.Click += SaveProfileButton_Click;
+        DhcpEnabledToggle.IsCheckedChanged += DhcpEnabledToggle_IsCheckedChanged;
         RefreshPeersButton.Click += RefreshDataButton_Click;
         RefreshRoutesButton.Click += RefreshDataButton_Click;
         DetailTabControl.SelectionChanged += DetailTabControl_SelectionChanged;
@@ -256,8 +257,10 @@ public partial class NetworkView : UserControl
             TextTrimming = TextTrimming.CharacterEllipsis
         });
 
-        // 副行显示状态圆点和网段摘要，体现每个网络的独立运行状态。
-        var subnet = string.IsNullOrWhiteSpace(profile.Ipv4) ? null : profile.Ipv4.Trim();
+        // 副行显示状态圆点和地址分配摘要，体现每个网络的独立运行状态。
+        var addressMode = profile.DhcpEnabled
+            ? "DHCP"
+            : string.IsNullOrWhiteSpace(profile.Ipv4) ? null : profile.Ipv4.Trim();
         var detailPanel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
         detailPanel.Children.Add(new Ellipse
         {
@@ -268,7 +271,7 @@ public partial class NetworkView : UserControl
         });
         detailPanel.Children.Add(new TextBlock
         {
-            Text = subnet is null ? GetStatusText(status) : $"{GetStatusText(status)} · {subnet}",
+            Text = addressMode is null ? GetStatusText(status) : $"{GetStatusText(status)} · {addressMode}",
             FontSize = 10,
             Foreground = MutedTextBrush,
             VerticalAlignment = VerticalAlignment.Center,
@@ -426,7 +429,15 @@ public partial class NetworkView : UserControl
         profile.InstanceName = string.IsNullOrWhiteSpace(InstanceNameTextBox.Text) ? "easytier-desktop" : InstanceNameTextBox.Text.Trim();
         profile.NetworkName = string.IsNullOrWhiteSpace(NetworkNameTextBox.Text) ? "easytier" : NetworkNameTextBox.Text.Trim();
         profile.NetworkSecret = EmptyToNull(NetworkSecretTextBox.Text);
+        profile.DhcpEnabled = DhcpEnabledToggle.IsChecked == true;
         profile.Ipv4 = EmptyToNull(Ipv4TextBox.Text);
+        // 关闭 DHCP 时必须提供静态地址，否则 EasyTier 无法为当前实例配置虚拟 IPv4。
+        if (!profile.DhcpEnabled && string.IsNullOrWhiteSpace(profile.Ipv4))
+        {
+            ProfileStatusText.Text = "关闭 DHCP 时必须填写虚拟网段，例如 10.126.0.1/24";
+            Ipv4TextBox.Focus();
+            return;
+        }
         profile.Hostname = EmptyToNull(HostnameTextBox.Text);
         profile.PeerUris = CollectSelectedPeerAddresses(); // 按勾选列表收集信令服务器地址。
         profile.AutoStart = AutoStartToggle.IsChecked == true;
@@ -435,7 +446,9 @@ public partial class NetworkView : UserControl
         _selectedProfile = profile;
         UpdateDetailHeader();
         RenderSidebar();
-        ProfileStatusText.Text = "网络已保存";
+        ProfileStatusText.Text = profile.DhcpEnabled && string.IsNullOrWhiteSpace(profile.PeerUris)
+            ? "网络已保存；DHCP 需要至少一个可达信令服务器"
+            : "网络已保存";
     }
 
     /// <summary>
@@ -542,12 +555,34 @@ public partial class NetworkView : UserControl
         NetworkNameTextBox.Text = profile.NetworkName;
         NetworkSecretTextBox.Text = profile.NetworkSecret;
         Ipv4TextBox.Text = profile.Ipv4;
+        DhcpEnabledToggle.IsChecked = profile.DhcpEnabled;
+        UpdateDhcpEditorState();
         HostnameTextBox.Text = profile.Hostname;
         RenderServerAddressList(profile); // 按地址簿和已保存地址重建信令服务器勾选列表。
         AutoStartToggle.IsChecked = profile.AutoStart;
 
         // 提示当前编辑来源：已保存网络已加载数据库参数，新网络尚未保存。
         ProfileStatusText.Text = profile.Id == 0 ? "新网络尚未保存" : "已加载数据库中的网络参数";
+    }
+
+    /// <summary>
+    /// 响应 DHCP 开关变化并同步静态地址输入框的可编辑状态。
+    /// </summary>
+    /// <param name="sender">触发变化的 DHCP 开关，类型为对象，可为空，非必填。</param>
+    /// <param name="e">路由事件参数，类型为 RoutedEventArgs，不可为空，必填。</param>
+    private void DhcpEnabledToggle_IsCheckedChanged(object? sender, RoutedEventArgs e)
+    {
+        UpdateDhcpEditorState();
+    }
+
+    /// <summary>
+    /// 按 DHCP 开关状态更新静态地址输入框和提示文本。
+    /// </summary>
+    private void UpdateDhcpEditorState()
+    {
+        var dhcpEnabled = DhcpEnabledToggle.IsChecked == true; // 标记当前是否由网络自动分配虚拟地址。
+        Ipv4TextBox.IsEnabled = !dhcpEnabled;
+        Ipv4TextBox.Opacity = dhcpEnabled ? 0.65 : 1.0;
     }
 
     /// <summary>
@@ -674,6 +709,9 @@ public partial class NetworkView : UserControl
 
         RenderPeerRows(snapshot);
         RenderRouteRows(snapshot);
+        DetailAddressText.Text = string.IsNullOrWhiteSpace(snapshot.VirtualIpv4)
+            ? "虚拟地址：等待网络分配"
+            : $"虚拟地址：{snapshot.VirtualIpv4}";
         var updatedText = $"更新于 {DateTime.Now:HH:mm:ss}"; // 数据刷新时间标注。
         PeersUpdatedText.Text = updatedText;
         RoutesUpdatedText.Text = updatedText;
@@ -685,6 +723,14 @@ public partial class NetworkView : UserControl
     /// <param name="reason">占位说明文本，类型为字符串，取值为非空原因描述，必填。</param>
     private void RenderEmptyDataTabs(string reason)
     {
+        // 运行中的 DHCP 实例尚未采集到地址时显示等待状态，其余情况恢复地址占位文本。
+        var status = _selectedProfile is null || _runtimeManager is null
+            ? CoreProcessStatus.Stopped
+            : _runtimeManager.GetStatus(_selectedProfile.InstanceName);
+        DetailAddressText.Text = status == CoreProcessStatus.Running && _selectedProfile?.DhcpEnabled == true
+            ? "虚拟地址：等待网络分配"
+            : "虚拟地址：--";
+
         // 没有可展示的数据时保留表头，让用户仍能看到表格结构。
         PeersRowsPanel.Children.Clear();
         PeersRowsPanel.Children.Add(BuildPeerHeaderRow());
@@ -954,6 +1000,7 @@ public partial class NetworkView : UserControl
         {
             DetailTitleText.Text = "未选择网络";
             DetailInstanceText.Text = "实例：--";
+            DetailAddressText.Text = "虚拟地址：--";
             ApplyStatusBadge(CoreProcessStatus.Stopped);
             return;
         }
@@ -962,6 +1009,11 @@ public partial class NetworkView : UserControl
         DetailTitleText.Text = profile.Id == 0 ? $"{profile.ProfileName}（未保存）" : profile.ProfileName;
         DetailInstanceText.Text = $"实例：{profile.InstanceName}";
         var status = _runtimeManager?.GetStatus(profile.InstanceName) ?? CoreProcessStatus.Stopped;
+        DetailAddressText.Text = status == CoreProcessStatus.Running && profile.DhcpEnabled
+            ? "虚拟地址：等待网络分配"
+            : status == CoreProcessStatus.Running && !string.IsNullOrWhiteSpace(profile.Ipv4)
+                ? $"虚拟地址：{profile.Ipv4.Trim()}"
+                : "虚拟地址：--";
         ApplyStatusBadge(status);
 
         // 头部按钮随状态切换：运行或切换中显示停止并禁用删除，其余显示启动。

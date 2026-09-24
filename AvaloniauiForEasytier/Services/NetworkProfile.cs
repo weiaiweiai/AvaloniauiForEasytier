@@ -36,6 +36,10 @@ public sealed class NetworkProfile
     [Column(DbType = "TEXT", IsNullable = true)]
     public string? Ipv4 { get; set; }
 
+    /// <summary>是否由 EasyTier 通过网络自动分配虚拟 IPv4 地址。</summary>
+    [Column(IsNullable = false)]
+    public bool DhcpEnabled { get; set; } = true;
+
     /// <summary>本机在虚拟网络中的节点名称；未设置时为空。</summary>
     [Column(DbType = "TEXT", IsNullable = true)]
     public string? Hostname { get; set; }
@@ -67,12 +71,11 @@ public sealed class NetworkProfile
         // EasyTier 配置结构的键名为 instance_name；缺省时 FFI 会回退为 default，导致多网络实例冲突。
         builder.AppendLine($"instance_name = {QuoteToml(InstanceName)}");
 
-        // EasyTier 的 dhcp 键缺省按 false 处理：未指定静态地址时必须显式启用 DHCP 才能分配虚拟 IP。
-        // 指定了静态地址时禁用 DHCP，避免地址被自动分配覆盖。
-        builder.AppendLine($"dhcp = {(string.IsNullOrWhiteSpace(Ipv4) ? "true" : "false")}");
+        // EasyTier 的 dhcp 键缺省按 false 处理，必须显式使用用户选择的地址分配模式。
+        builder.AppendLine($"dhcp = {(DhcpEnabled ? "true" : "false")}");
 
-        // 只有用户指定虚拟地址时才关闭 EasyTier 的默认地址选择逻辑。
-        if (!string.IsNullOrWhiteSpace(Ipv4))
+        // 仅在关闭 DHCP 且用户指定静态地址时写入 ipv4，避免自动分配模式被静态地址覆盖。
+        if (!DhcpEnabled && !string.IsNullOrWhiteSpace(Ipv4))
         {
             builder.AppendLine($"ipv4 = {QuoteToml(Ipv4.Trim())}");
         }
