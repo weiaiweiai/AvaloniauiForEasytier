@@ -324,6 +324,8 @@ listeners = []
 
 原生调用使用 `LibraryImport` 和 UTF-8 字符串封送，以兼容 Native AOT。
 
+Windows 上创建虚拟网卡还依赖旁置的 `wintun.dll`。EasyTier 核心创建网卡前按库名查找该文件，查找范围是进程所在目录、系统目录、工作目录和 PATH；由 `dotnet` 宿主加载 dll 启动（例如 VS Code 调试、`dotnet run`）时进程目录不是软件根目录，工作目录和 PATH 中通常也没有该文件，按名查找会失败，虚拟网卡无法创建。因此 `NetworkRuntimeManager` 初始化时在 Windows 上按完整路径预加载软件根目录中的 `wintun.dll`，使核心后续按名查找命中该副本；文件缺失或加载失败只记录错误日志，不阻断启动。
+
 ### 7.2 已声明的 FFI 函数
 
 | 函数 | 用途 |

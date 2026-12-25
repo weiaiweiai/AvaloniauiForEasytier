@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using NLog;
 
 namespace AvaloniauiForEasytier.Services;
 
@@ -12,11 +14,20 @@ namespace AvaloniauiForEasytier.Services;
 /// </summary>
 public sealed class NetworkRuntimeManager : IAsyncDisposable
 {
+    private static readonly Logger Logger = ApplicationLogging.GetLogger(nameof(NetworkRuntimeManager));
     private readonly object _syncRoot = new();
     private readonly SemaphoreSlim _operationGate = new(1, 1);
     private readonly Dictionary<string, EasyTierFfiRuntime> _runtimes = new(StringComparer.Ordinal);
     private bool _isDisposed; // 标记多实例管理器是否已经释放。
     private bool _isDisposing; // 标记多实例管理器是否正在执行释放流程。
+
+    /// <summary>
+    /// 初始化多实例运行时管理器，并在 Windows 上预加载 EasyTier 创建虚拟网卡依赖的驱动库。
+    /// </summary>
+    public NetworkRuntimeManager()
+    {
+        PreloadWindowsTunnelDriverLibrary();
+    }
 
     /// <summary>某个网络实例的运行状态发生变化时触发。</summary>
     public event Action<string, CoreStatusChangedEventArgs>? StatusChanged;
@@ -285,6 +296,41 @@ public sealed class NetworkRuntimeManager : IAsyncDisposable
             }
 
             _operationGate.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// 在 Windows 上按完整路径预加载程序目录中的 wintun.dll。
+    /// EasyTier 核心创建虚拟网卡时按库名查找 wintun.dll，查找范围是进程所在目录、系统目录、工作目录和 PATH；
+    /// 由 dotnet 宿主加载 dll 启动（例如 VS Code 调试、dotnet run）时进程目录不是程序目录，按名查找会失败，
+    /// 随后校验的是宿主程序自身的签名，导致虚拟网卡无法创建、DHCP 选出的地址无法应用。提前加载一次后，后续按名查找会命中同一模块。
+    /// </summary>
+    private static void PreloadWindowsTunnelDriverLibrary()
+    {
+        // 只有 Windows 需要旁置的 wintun 驱动库，其他平台直接跳过。
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var libraryPath = Path.Combine(AppContext.BaseDirectory, "wintun.dll");
+
+        // 驱动库文件缺失时记录错误但不阻断启动，核心创建虚拟网卡时会按原有方式失败。
+        if (!File.Exists(libraryPath))
+        {
+            Logger.Error("程序目录中缺少 wintun.dll，EasyTier 将无法创建虚拟网卡：{0}", libraryPath);
+            return;
+        }
+
+        try
+        {
+            // 同名模块只在首次加载时映射，重复加载返回同一句柄，不会产生副作用。
+            NativeLibrary.Load(libraryPath);
+            Logger.Info("已预加载 wintun 驱动库：{0}", libraryPath);
+        }
+        catch (Exception exception)
+        {
+            Logger.Error(exception, "预加载 wintun.dll 失败，EasyTier 可能无法创建虚拟网卡：{0}", libraryPath);
         }
     }
 
