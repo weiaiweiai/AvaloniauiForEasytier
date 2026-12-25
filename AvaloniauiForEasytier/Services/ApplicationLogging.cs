@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Globalization;
 using System.Text;
 using FreeSql;
 using NLog;
@@ -19,6 +20,9 @@ public static class ApplicationLogging
     private static bool _initialized; // 标记日志模块是否已经完成初始化。
     private static bool _criticalDatabaseAvailable; // 标记关键日志数据库当前是否可用。
     private static string? _applicationDatabasePath;
+
+    /// <summary>文本日志文件和关键日志记录的保留天数；超过该天数的日志在应用启动时清理。</summary>
+    private const int LogRetentionDays = 30;
 
     /// <summary>
     /// 获取关键日志 SQLite 当前是否可用。
@@ -147,6 +151,79 @@ public static class ApplicationLogging
                 // SQLite 不可用时保留 NLog 文件和控制台能力，避免日志初始化阻断应用启动。
                 logger.Warn(databaseException, "关键日志 SQLite 初始化失败，将仅写入文件和控制台");
             }
+
+            // 日志配置生效后再执行清理，使清理结果和失败原因能进入文本日志。
+            CleanupExpiredLogs(logger, logDirectory, _freeSql);
+        }
+    }
+
+    /// <summary>
+    /// 清理超过保留天数的文本日志文件和关键日志记录，避免日志无限增长。
+    /// </summary>
+    /// <param name="logger">用于记录清理结果的记录器，类型为 Logger，不可为空，必填。</param>
+    /// <param name="logDirectory">文本日志目录，类型为字符串，取值为已存在的目录绝对路径，必填。</param>
+    /// <param name="database">应用数据库连接，类型为 IFreeSql；数据库不可用时为 null，非必填。</param>
+    private static void CleanupExpiredLogs(Logger logger, string logDirectory, IFreeSql? database)
+    {
+        // 保留界限按本地日期计算，与文本日志文件名和关键日志记录使用的本地时间保持一致。
+        var cutoffDate = DateTime.Today.AddDays(-LogRetentionDays);
+        var removedFileCount = 0; // 本次删除的过期文本日志文件数。
+
+        // 只处理符合 application-yyyy-MM-dd.log 命名的文件，文件名中的日期早于保留界限时删除。
+        foreach (var path in Directory.EnumerateFiles(logDirectory, "application-*.log"))
+        {
+            var fileName = Path.GetFileNameWithoutExtension(path);
+            const string prefix = "application-";
+            // 文件名去掉固定前缀后按日期解析；解析失败说明不是本模块生成的文件，保持不动。
+            if (fileName.Length <= prefix.Length
+                || !DateTime.TryParseExact(fileName.Substring(prefix.Length), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var logDate))
+            {
+                continue;
+            }
+
+            // 日期不早于保留界限的文件仍在保留期内，跳过。
+            if (logDate >= cutoffDate)
+            {
+                continue;
+            }
+
+            try
+            {
+                File.Delete(path);
+                removedFileCount++;
+            }
+            catch (Exception exception)
+            {
+                // 单个文件删除失败不影响其他文件和关键日志的清理。
+                logger.Warn(exception, "删除过期文本日志失败：{0}", path);
+            }
+        }
+
+        var removedRecordCount = 0; // 本次删除的过期关键日志记录数。
+        if (database is not null)
+        {
+            try
+            {
+                var cutoffTime = cutoffDate;
+                removedRecordCount = database.Delete<CriticalLogRecord>()
+                    .Where(record => record.OccurredAt < cutoffTime)
+                    .ExecuteAffrows();
+            }
+            catch (Exception exception)
+            {
+                // 关键日志清理失败只记录警告，不影响已经初始化的日志和数据库目标。
+                logger.Warn(exception, "清理过期关键日志记录失败");
+            }
+        }
+
+        // 只有实际发生清理时才记录，避免每次启动都产生噪音日志。
+        if (removedFileCount > 0 || removedRecordCount > 0)
+        {
+            logger.Info(
+                "已清理 {0} 天前的日志：文本日志文件 {1} 个，关键日志记录 {2} 条",
+                LogRetentionDays,
+                removedFileCount,
+                removedRecordCount);
         }
     }
 
