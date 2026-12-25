@@ -2,55 +2,89 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AvaloniauiForEasytier.Views.AboutView">
 
-    <Grid Margin="18,15,18,16" RowDefinitions="Auto,15,*">
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10">
-            <TextBlock Classes="page-title" Text="关于" />
-            <TextBlock Classes="page-caption" Text="应用信息与版本详情" />
-        </StackPanel>
+    <!-- 页面整体可滚动：卡片按内容高度排列，剩余空间留白 -->
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <Grid RowDefinitions="Auto,22,Auto">
+            <StackPanel Grid.Row="0" Spacing="4">
+                <TextBlock Classes="page-title" Text="关于" />
+                <TextBlock Classes="page-caption" Text="应用信息与版本详情" />
+            </StackPanel>
 
-        <Grid Grid.Row="2" ColumnDefinitions="1*,12,1.5*">
-            <!-- 产品标识 -->
-            <Border Grid.Column="0" Classes="panel">
-                <Grid Margin="24" RowDefinitions="Auto,Auto,Auto,*,Auto">
-                    <Border Width="66" Height="66" HorizontalAlignment="Left" Background="{DynamicResource AppAccentBrush}" CornerRadius="13">
-                        <PathIcon Width="36" Height="36" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Data="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M7,10.5L10,13.5L17,6.5L18.5,8L10,16.5L5.5,12L7,10.5Z" />
-                    </Border>
-                    <TextBlock Grid.Row="1" Margin="0,18,0,0" FontSize="23" FontWeight="SemiBold" Foreground="{DynamicResource AppTextBrush}" Text="EasyTier" />
-                    <TextBlock Grid.Row="2" Margin="0,4,0,0" FontSize="13" Foreground="{DynamicResource AppMutedBrush}" Text="跨平台桌面控制台" />
-                    <StackPanel Grid.Row="4" Spacing="5">
-                        <TextBlock x:Name="ProductVersionText" FontSize="12" Foreground="{DynamicResource AppTextStrongBrush}" Text="版本 --" />
-                        <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="用于管理 EasyTier 虚拟网络服务" />
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- 版本与运行环境 -->
-            <Border Grid.Column="2" Classes="panel">
-                <Grid RowDefinitions="Auto,*">
-                    <Border Grid.Row="0" Classes="panel-header" Padding="16,0">
-                        <TextBlock Classes="section-title" VerticalAlignment="Center" Text="版本与环境" />
-                    </Border>
-                    <Grid Grid.Row="1" Margin="18,14" ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="12">
-                        <TextBlock Grid.Row="0" Classes="muted" FontSize="12" Text="应用版本" />
-                        <TextBlock x:Name="AppVersionValueText" Grid.Row="0" Grid.Column="1" FontSize="12" Foreground="{DynamicResource AppTextStrongBrush}" Text="--" />
-                        <TextBlock Grid.Row="1" Classes="muted" FontSize="12" Text="运行框架" />
-                        <TextBlock x:Name="FrameworkValueText" Grid.Row="1" Grid.Column="1" FontSize="12" Foreground="{DynamicResource AppTextStrongBrush}" Text="--" />
-                        <TextBlock Grid.Row="2" Classes="muted" FontSize="12" Text="界面框架" />
-                        <TextBlock x:Name="UiFrameworkValueText" Grid.Row="2" Grid.Column="1" FontSize="12" Foreground="{DynamicResource AppTextStrongBrush}" Text="--" />
-                        <TextBlock Grid.Row="3" Classes="muted" FontSize="12" Text="主题组件" />
-                        <TextBlock x:Name="ThemeValueText" Grid.Row="3" Grid.Column="1" FontSize="12" Foreground="{DynamicResource AppTextStrongBrush}" Text="--" />
-                        <TextBlock Grid.Row="4" Classes="muted" FontSize="12" Text="当前系统" />
-                        <TextBlock x:Name="OperatingSystemValueText" Grid.Row="4" Grid.Column="1" FontSize="12" Foreground="{DynamicResource AppTextStrongBrush}" TextWrapping="Wrap" Text="--" />
-                        <TextBlock Grid.Row="5" Classes="muted" FontSize="12" Text="处理器架构" />
-                        <TextBlock x:Name="ArchitectureValueText" Grid.Row="5" Grid.Column="1" FontSize="12" Foreground="{DynamicResource AppTextStrongBrush}" Text="--" />
-                        <TextBlock Grid.Row="6" Classes="muted" FontSize="12" Text="EasyTier 原生库" />
-                        <StackPanel x:Name="NativeLibraryPanel" Grid.Row="6" Grid.Column="1" Spacing="3">
-                            <TextBlock x:Name="NativeLibraryStatusText" FontSize="12" Foreground="{DynamicResource AppTextStrongBrush}" Text="--" />
-                            <TextBlock x:Name="NativeLibraryPathText" Classes="hint mono" TextWrapping="Wrap" Text="" />
+            <Grid Grid.Row="2" ColumnDefinitions="1*,20,1.5*">
+                <!-- 产品标识：浅蓝底色承载标志和名称，下方给出版本与用途 -->
+                <Border Grid.Column="0" Classes="panel" VerticalAlignment="Top">
+                    <Grid RowDefinitions="Auto,Auto">
+                        <Border Grid.Row="0" Background="{DynamicResource AppAccentSoftBrush}" CornerRadius="5,5,0,0" Padding="24,22">
+                            <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                                <Border Width="56" Height="56" CornerRadius="8" Background="{DynamicResource AppAccentBrush}">
+                                    <PathIcon Width="30" Height="30" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Data="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M7,10.5L10,13.5L17,6.5L18.5,8L10,16.5L5.5,12L7,10.5Z" />
+                                </Border>
+                                <StackPanel Spacing="4" VerticalAlignment="Center">
+                                    <TextBlock FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AppTextBrush}" Text="EasyTier" />
+                                    <TextBlock FontSize="13" Foreground="{DynamicResource AppAccentTextBrush}" Text="跨平台桌面控制台" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Grid.Row="1" Margin="26,22,26,24" Spacing="12">
+                            <Border Classes="badge running" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <Ellipse Classes="dot" />
+                                    <TextBlock x:Name="ProductVersionText" Text="版本 --" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Classes="hint" TextWrapping="Wrap" Text="用于管理 EasyTier 虚拟网络服务" />
                         </StackPanel>
                     </Grid>
-                </Grid>
-            </Border>
+                </Border>
+
+                <!-- 版本与运行环境 -->
+                <Border Grid.Column="2" Classes="panel" VerticalAlignment="Top">
+                    <Grid RowDefinitions="Auto,Auto">
+                        <Border Grid.Row="0" Classes="panel-header">
+                            <TextBlock Classes="section-title" VerticalAlignment="Center" Text="版本与环境" />
+                        </Border>
+                        <StackPanel Grid.Row="1" Margin="22,6,22,12">
+                            <Grid ColumnDefinitions="140,*" MinHeight="46">
+                                <TextBlock Classes="hint" VerticalAlignment="Center" Text="应用版本" />
+                                <TextBlock x:Name="AppVersionValueText" Grid.Column="1" FontSize="13" VerticalAlignment="Center" Foreground="{DynamicResource AppTextStrongBrush}" Text="--" />
+                            </Grid>
+                            <Border Classes="section-divider" />
+                            <Grid ColumnDefinitions="140,*" MinHeight="46">
+                                <TextBlock Classes="hint" VerticalAlignment="Center" Text="运行框架" />
+                                <TextBlock x:Name="FrameworkValueText" Grid.Column="1" FontSize="13" VerticalAlignment="Center" Foreground="{DynamicResource AppTextStrongBrush}" Text="--" />
+                            </Grid>
+                            <Border Classes="section-divider" />
+                            <Grid ColumnDefinitions="140,*" MinHeight="46">
+                                <TextBlock Classes="hint" VerticalAlignment="Center" Text="界面框架" />
+                                <TextBlock x:Name="UiFrameworkValueText" Grid.Column="1" FontSize="13" VerticalAlignment="Center" Foreground="{DynamicResource AppTextStrongBrush}" Text="--" />
+                            </Grid>
+                            <Border Classes="section-divider" />
+                            <Grid ColumnDefinitions="140,*" MinHeight="46">
+                                <TextBlock Classes="hint" VerticalAlignment="Center" Text="主题组件" />
+                                <TextBlock x:Name="ThemeValueText" Grid.Column="1" FontSize="13" VerticalAlignment="Center" Foreground="{DynamicResource AppTextStrongBrush}" Text="--" />
+                            </Grid>
+                            <Border Classes="section-divider" />
+                            <Grid ColumnDefinitions="140,*" MinHeight="46">
+                                <TextBlock Classes="hint" VerticalAlignment="Center" Text="当前系统" />
+                                <TextBlock x:Name="OperatingSystemValueText" Grid.Column="1" FontSize="13" VerticalAlignment="Center" Foreground="{DynamicResource AppTextStrongBrush}" TextWrapping="Wrap" Text="--" />
+                            </Grid>
+                            <Border Classes="section-divider" />
+                            <Grid ColumnDefinitions="140,*" MinHeight="46">
+                                <TextBlock Classes="hint" VerticalAlignment="Center" Text="处理器架构" />
+                                <TextBlock x:Name="ArchitectureValueText" Grid.Column="1" FontSize="13" VerticalAlignment="Center" Foreground="{DynamicResource AppTextStrongBrush}" Text="--" />
+                            </Grid>
+                            <Border Classes="section-divider" />
+                            <Grid ColumnDefinitions="140,*" MinHeight="46">
+                                <TextBlock Classes="hint" VerticalAlignment="Center" Text="EasyTier 原生库" />
+                                <StackPanel x:Name="NativeLibraryPanel" Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                    <TextBlock x:Name="NativeLibraryStatusText" FontSize="13" Foreground="{DynamicResource AppTextStrongBrush}" Text="--" />
+                                    <TextBlock x:Name="NativeLibraryPathText" Classes="hint mono" TextWrapping="Wrap" Text="" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
         </Grid>
-    </Grid>
+    </ScrollViewer>
 </UserControl>

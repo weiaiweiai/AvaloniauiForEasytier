@@ -2,109 +2,156 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AvaloniauiForEasytier.Views.SettingsView">
 
-    <Grid Margin="18,15,18,16" RowDefinitions="Auto,15,*">
-        <!-- 页头：标题与保存命令 -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-            <StackPanel Orientation="Horizontal" Spacing="10">
-                <TextBlock Classes="page-title" Text="设置" />
-                <TextBlock Classes="page-caption" Text="调整控制台、核心服务与诊断行为" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <TextBlock x:Name="SettingsStatusText" Classes="muted" VerticalAlignment="Center" FontSize="11" Text="" />
-                <Button x:Name="SaveSettingsButton" Classes="toolbar accent" Content="保存设置" />
-            </StackPanel>
-        </Grid>
-
-        <Grid Grid.Row="2" ColumnDefinitions="182,12,*">
-            <!-- 设置类别导航 -->
-            <Border Grid.Column="0" Classes="panel">
-                <StackPanel Margin="8,10" Spacing="2">
-                    <TextBlock Margin="9,2,0,6" Classes="hint" FontWeight="SemiBold" Text="设置类别" />
-                    <Button x:Name="GeneralCategoryButton" Classes="list-item selected" HorizontalContentAlignment="Left" Tag="general" Content="常规" />
-                    <Button x:Name="AppearanceCategoryButton" Classes="list-item" HorizontalContentAlignment="Left" Tag="appearance" Content="外观" />
-                    <Button x:Name="NotificationCategoryButton" Classes="list-item" HorizontalContentAlignment="Left" Tag="notification" Content="通知" />
+    <!-- 页面整体可滚动：卡片按内容高度排列，剩余空间留白 -->
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <Grid RowDefinitions="Auto,22,Auto">
+            <!-- 页头：标题与保存命令 -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Classes="page-title" Text="设置" />
+                    <TextBlock Classes="page-caption" Text="调整控制台的外观与后台行为" />
                 </StackPanel>
-            </Border>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <TextBlock x:Name="SettingsStatusText" Classes="hint" VerticalAlignment="Center" Text="" />
+                    <Button x:Name="SaveSettingsButton" Classes="accent" Content="保存设置" />
+                </StackPanel>
+            </Grid>
 
-            <Border Grid.Column="2" Classes="panel">
-                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="20,17,20,20" Spacing="13">
-                        <StackPanel Spacing="3">
-                            <TextBlock x:Name="CategoryTitleText" Classes="group-title" FontSize="15" Text="常规设置" />
-                            <TextBlock x:Name="CategoryCaptionText" Classes="muted" FontSize="11" Text="控制应用启动与后台驻留行为。" />
+            <Grid Grid.Row="2" ColumnDefinitions="220,20,*">
+                <!-- 设置类别导航 -->
+                <Border Grid.Column="0" Classes="panel" Padding="10" VerticalAlignment="Top">
+                    <StackPanel Spacing="2">
+                        <TextBlock Margin="12,4,0,6" Classes="hint" FontWeight="SemiBold" Text="设置类别" />
+                        <Button x:Name="GeneralCategoryButton" Classes="list-item selected" Tag="general">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border Classes="tile" Width="30" Height="30">
+                                    <PathIcon Width="16" Height="16" Data="M12,15.5A3.5,3.5 0 1,0 12,8.5A3.5,3.5 0 0,0 12,15.5M19.43,12.98C19.47,12.66 19.5,12.34 19.42,11L21.54,9.37L19.54,5.9L17.05,6.91C16.53,6.5 15.96,6.17 15.34,5.92L15,3.27H11L10.66,5.92C10.04,6.17 9.46,6.5 8.95,6.91L6.46,5.9L4.46,9.37L6.58,11C6.53,11.33 6.5,11.66 6.58,12.98L4.46,14.63L6.46,18.1L8.95,17.08C9.46,17.5 10.04,17.83 10.66,18.08L11,20.73H15L15.34,18.08C15.96,17.82 16.53,17.5 17.05,17.08L19.54,18.1L21.54,14.63L19.43,12.98Z" />
+                                </Border>
+                                <TextBlock VerticalAlignment="Center" Text="常规" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="AppearanceCategoryButton" Classes="list-item" Tag="appearance">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border Classes="tile" Width="30" Height="30">
+                                    <PathIcon Width="16" Height="16" Data="M12,3A9,9 0 0,0 3,12A9,9 0 0,0 12,21C12.66,21 13.2,20.46 13.2,19.8C13.2,19.48 13.08,19.19 12.89,18.96C12.71,18.73 12.6,18.44 12.6,18.12C12.6,17.46 13.14,16.92 13.8,16.92H15.3A5.7,5.7 0 0,0 21,11.22C21,6.65 17,3 12,3M7.5,13.5A1.5,1.5 0 1,1 7.5,10.5A1.5,1.5 0 1,1 7.5,13.5M10.5,9.5A1.5,1.5 0 1,1 10.5,6.5A1.5,1.5 0 1,1 10.5,9.5M14.5,9.5A1.5,1.5 0 1,1 14.5,6.5A1.5,1.5 0 1,1 14.5,9.5M17.5,13.5A1.5,1.5 0 1,1 17.5,10.5A1.5,1.5 0 1,1 17.5,13.5Z" />
+                                </Border>
+                                <TextBlock VerticalAlignment="Center" Text="外观" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NotificationCategoryButton" Classes="list-item" Tag="notification">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border Classes="tile" Width="30" Height="30">
+                                    <PathIcon Width="16" Height="16" Data="M12,22A2,2 0 0,0 14,20H10A2,2 0 0,0 12,22M18,16V11C18,7.93 16.37,5.36 13.5,4.68V4A1.5,1.5 0 0,0 12,2.5A1.5,1.5 0 0,0 10.5,4V4.68C7.64,5.36 6,7.92 6,11V16L4,18V19H20V18L18,16Z" />
+                                </Border>
+                                <TextBlock VerticalAlignment="Center" Text="通知" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- 设置内容 -->
+                <Border Grid.Column="2" Classes="panel" VerticalAlignment="Top">
+                    <StackPanel Margin="26,24,26,26" Spacing="16">
+                        <StackPanel Spacing="4">
+                            <TextBlock x:Name="CategoryTitleText" Classes="group-title" Text="常规设置" />
+                            <TextBlock x:Name="CategoryCaptionText" Classes="page-caption" Text="控制应用启动与后台驻留行为。" />
                         </StackPanel>
 
                         <!-- 常规：应用启动与后台行为 -->
-                        <Border x:Name="GeneralSection" Classes="panel subtle" Padding="16,14">
-                            <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="13">
-                                <TextBlock Grid.ColumnSpan="2" Classes="section-title" Text="应用行为" />
-                                <StackPanel Grid.Row="1" Spacing="3" VerticalAlignment="Center">
-                                    <TextBlock Classes="field-label" Text="开机启动" />
-                                    <TextBlock Classes="hint" Text="登录系统后自动启动控制台" />
+                        <StackPanel x:Name="GeneralSection" Spacing="10">
+                            <TextBlock Classes="section-title" Text="应用行为" />
+                            <Border Classes="field-box" Padding="18,4">
+                                <StackPanel>
+                                    <Grid ColumnDefinitions="*,Auto" MinHeight="66">
+                                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Classes="table-cell-strong" Text="开机启动" />
+                                            <TextBlock Classes="hint" Text="登录系统后自动启动控制台" />
+                                        </StackPanel>
+                                        <ToggleButton x:Name="LaunchAtLoginToggle" Grid.Column="1" Classes="switch" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <Border Classes="section-divider" />
+                                    <Grid ColumnDefinitions="*,Auto" MinHeight="66">
+                                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Classes="table-cell-strong" Text="最小化到托盘" />
+                                            <TextBlock Classes="hint" Text="关闭窗口时继续在后台运行" />
+                                        </StackPanel>
+                                        <ToggleButton x:Name="MinimizeToTrayToggle" Grid.Column="1" Classes="switch" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <Border Classes="section-divider" />
+                                    <Grid ColumnDefinitions="*,Auto" MinHeight="66">
+                                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Classes="table-cell-strong" Text="启动后自动检查更新" />
+                                            <TextBlock Classes="hint" Text="仅检查应用版本，不会自动安装" />
+                                        </StackPanel>
+                                        <ToggleButton x:Name="CheckUpdatesToggle" Grid.Column="1" Classes="switch" VerticalAlignment="Center" />
+                                    </Grid>
                                 </StackPanel>
-                                <ToggleSwitch x:Name="LaunchAtLoginToggle" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" OffContent="关闭" OnContent="开启" />
-                                <StackPanel Grid.Row="2" Spacing="3" VerticalAlignment="Center">
-                                    <TextBlock Classes="field-label" Text="最小化到托盘" />
-                                    <TextBlock Classes="hint" Text="关闭窗口时继续在后台运行" />
-                                </StackPanel>
-                                <ToggleSwitch x:Name="MinimizeToTrayToggle" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" OffContent="关闭" OnContent="开启" />
-                                <StackPanel Grid.Row="3" Spacing="3" VerticalAlignment="Center">
-                                    <TextBlock Classes="field-label" Text="启动后自动检查更新" />
-                                    <TextBlock Classes="hint" Text="仅检查应用版本，不会自动安装" />
-                                </StackPanel>
-                                <ToggleSwitch x:Name="CheckUpdatesToggle" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" OffContent="关闭" OnContent="开启" />
-                            </Grid>
-                        </Border>
+                            </Border>
+                        </StackPanel>
 
                         <!-- 外观：主题与界面密度 -->
-                        <Border x:Name="AppearanceSection" Classes="panel subtle" Padding="16,14">
-                            <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,176" RowSpacing="13">
-                                <TextBlock Grid.ColumnSpan="2" Classes="section-title" Text="外观" />
-                                <StackPanel Grid.Row="1" Spacing="3" VerticalAlignment="Center">
-                                    <TextBlock Classes="field-label" Text="主题" />
-                                    <TextBlock Classes="hint" Text="保存后在下次启动生效" />
+                        <StackPanel x:Name="AppearanceSection" Spacing="10">
+                            <TextBlock Classes="section-title" Text="外观" />
+                            <Border Classes="field-box" Padding="18,4">
+                                <StackPanel>
+                                    <Grid ColumnDefinitions="*,200" MinHeight="66">
+                                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Classes="table-cell-strong" Text="主题" />
+                                            <TextBlock Classes="hint" Text="保存后在下次启动生效" />
+                                        </StackPanel>
+                                        <ComboBox x:Name="ThemeModeComboBox" Grid.Column="1" Classes="form" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectedIndex="0">
+                                            <ComboBoxItem Content="跟随系统" />
+                                            <ComboBoxItem Content="浅色" />
+                                            <ComboBoxItem Content="深色" />
+                                        </ComboBox>
+                                    </Grid>
+                                    <Border Classes="section-divider" />
+                                    <Grid ColumnDefinitions="*,200" MinHeight="66">
+                                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Classes="table-cell-strong" Text="界面密度" />
+                                            <TextBlock Classes="hint" Text="紧凑模式减小行高和间距" />
+                                        </StackPanel>
+                                        <ComboBox x:Name="UiDensityComboBox" Grid.Column="1" Classes="form" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectedIndex="0">
+                                            <ComboBoxItem Content="舒适" />
+                                            <ComboBoxItem Content="紧凑" />
+                                        </ComboBox>
+                                    </Grid>
                                 </StackPanel>
-                                <ComboBox x:Name="ThemeModeComboBox" Grid.Row="1" Grid.Column="1" Classes="form" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectedIndex="0">
-                                    <ComboBoxItem Content="跟随系统" />
-                                    <ComboBoxItem Content="浅色" />
-                                    <ComboBoxItem Content="深色" />
-                                </ComboBox>
-                                <StackPanel Grid.Row="2" Spacing="3" VerticalAlignment="Center">
-                                    <TextBlock Classes="field-label" Text="界面密度" />
-                                    <TextBlock Classes="hint" Text="紧凑模式减小行高和间距" />
-                                </StackPanel>
-                                <ComboBox x:Name="UiDensityComboBox" Grid.Row="2" Grid.Column="1" Classes="form" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectedIndex="0">
-                                    <ComboBoxItem Content="舒适" />
-                                    <ComboBoxItem Content="紧凑" />
-                                </ComboBox>
-                            </Grid>
-                        </Border>
+                            </Border>
+                        </StackPanel>
 
                         <!-- 通知：状态变化提醒与级别 -->
-                        <Border x:Name="NotificationSection" Classes="panel subtle" Padding="16,14">
-                            <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,176" RowSpacing="13">
-                                <TextBlock Grid.ColumnSpan="2" Classes="section-title" Text="通知" />
-                                <StackPanel Grid.Row="1" Spacing="3" VerticalAlignment="Center">
-                                    <TextBlock Classes="field-label" Text="服务状态变化通知" />
-                                    <TextBlock Classes="hint" Text="网络启动、停止或异常时提醒" />
+                        <StackPanel x:Name="NotificationSection" Spacing="10">
+                            <TextBlock Classes="section-title" Text="通知" />
+                            <Border Classes="field-box" Padding="18,4">
+                                <StackPanel>
+                                    <Grid ColumnDefinitions="*,Auto" MinHeight="66">
+                                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Classes="table-cell-strong" Text="服务状态变化通知" />
+                                            <TextBlock Classes="hint" Text="网络启动、停止或异常时提醒" />
+                                        </StackPanel>
+                                        <ToggleButton x:Name="StatusNotificationToggle" Grid.Column="1" Classes="switch" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <Border Classes="section-divider" />
+                                    <Grid ColumnDefinitions="*,200" MinHeight="66">
+                                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Classes="table-cell-strong" Text="通知级别" />
+                                            <TextBlock Classes="hint" Text="决定哪些事件触发通知" />
+                                        </StackPanel>
+                                        <ComboBox x:Name="NotificationLevelComboBox" Grid.Column="1" Classes="form" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectedIndex="0">
+                                            <ComboBoxItem Content="仅错误" />
+                                            <ComboBoxItem Content="警告及错误" />
+                                            <ComboBoxItem Content="全部事件" />
+                                        </ComboBox>
+                                    </Grid>
                                 </StackPanel>
-                                <ToggleSwitch x:Name="StatusNotificationToggle" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" OffContent="关闭" OnContent="开启" />
-                                <StackPanel Grid.Row="2" Spacing="3" VerticalAlignment="Center">
-                                    <TextBlock Classes="field-label" Text="通知级别" />
-                                    <TextBlock Classes="hint" Text="决定哪些事件触发通知" />
-                                </StackPanel>
-                                <ComboBox x:Name="NotificationLevelComboBox" Grid.Row="2" Grid.Column="1" Classes="form" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectedIndex="0">
-                                    <ComboBoxItem Content="仅错误" />
-                                    <ComboBoxItem Content="警告及错误" />
-                                    <ComboBoxItem Content="全部事件" />
-                                </ComboBox>
-                            </Grid>
-                        </Border>
+                            </Border>
+                        </StackPanel>
 
                         <TextBlock x:Name="PendingFeatureText" Classes="hint" TextWrapping="Wrap" Text="开机启动、托盘驻留、更新检查、动态主题和系统通知目前仅保存设置值，实际行为尚未接入。" />
                     </StackPanel>
-                </ScrollViewer>
-            </Border>
+                </Border>
+            </Grid>
         </Grid>
-    </Grid>
+    </ScrollViewer>
 </UserControl>

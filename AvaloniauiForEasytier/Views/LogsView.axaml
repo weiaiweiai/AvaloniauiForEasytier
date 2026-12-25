@@ -5,79 +5,82 @@
         <!-- 日志行：整行可点击以在右侧查看详情 -->
         <Style Selector="Border.log-row">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="CornerRadius" Value="3" />
-            <Setter Property="Padding" Value="7,2" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="8,4" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
         <Style Selector="Border.log-row:pointerover">
-            <Setter Property="Background" Value="{DynamicResource AppRowHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AppConsoleRowHoverBrush}" />
         </Style>
         <Style Selector="Border.log-row.selected">
-            <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AppConsoleSelectedBrush}" />
         </Style>
     </UserControl.Styles>
 
-    <Grid Margin="18,15,18,16" RowDefinitions="Auto,15,*">
+    <Grid RowDefinitions="Auto,22,*">
         <!-- 页头：标题与输出窗口命令 -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-            <StackPanel Orientation="Horizontal" Spacing="10">
+            <StackPanel Spacing="4" VerticalAlignment="Center">
                 <TextBlock Classes="page-title" Text="系统日志" />
                 <TextBlock Classes="page-caption" Text="查看全部网络实例的实时输出" />
             </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
-                <Button x:Name="PauseScrollButton" Classes="toolbar outline" MinWidth="84" Content="暂停滚动" />
-                <Button x:Name="ExportLogsButton" Classes="toolbar outline" Content="导出日志" />
-                <Button x:Name="ClearLogsButton" Classes="toolbar outline" Content="清空" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Button x:Name="PauseScrollButton" Classes="outline" MinWidth="96" Content="暂停滚动" />
+                <Button x:Name="ExportLogsButton" Classes="outline" Content="导出日志" />
+                <Button x:Name="ClearLogsButton" Classes="ghost" Content="清空" />
             </StackPanel>
         </Grid>
 
-        <Border Grid.Row="2" Classes="panel" ClipToBounds="True">
+        <Border Grid.Row="2" Classes="panel">
             <Grid RowDefinitions="Auto,*,Auto">
                 <!-- 输出窗口工具条：运行状态、级别筛选和文本筛选 -->
-                <Border Grid.Row="0" Classes="panel-header" MinHeight="46" Padding="11,0">
+                <Border Grid.Row="0" Classes="panel-header">
                     <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
                         <TextBlock Classes="section-title" VerticalAlignment="Center" Text="输出窗口" />
-                        <Border Grid.Column="1" Classes="status-bar-divider" Height="16" />
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="7">
+                        <Border Grid.Column="1" Classes="status-divider" Height="16" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
                             <Ellipse x:Name="LogServiceStatusIndicator" Width="7" Height="7" VerticalAlignment="Center" Fill="{DynamicResource AppPlaceholderBrush}" />
-                            <TextBlock x:Name="LogServiceStatusText" Classes="muted" FontSize="11" Text="网络未运行" />
+                            <TextBlock x:Name="LogServiceStatusText" Classes="status-text" Text="网络未运行" />
                         </StackPanel>
-                        <ComboBox x:Name="LogLevelComboBox" Grid.Column="4" Classes="form" Width="106" Margin="0,0,7,0" VerticalAlignment="Center" SelectedIndex="0">
+                        <ComboBox x:Name="LogLevelComboBox" Grid.Column="4" Classes="form" Width="144" Margin="0,0,10,0" VerticalAlignment="Center" SelectedIndex="0">
                             <ComboBoxItem Content="全部级别" />
                             <ComboBoxItem Content="信息" />
                             <ComboBoxItem Content="系统" />
                             <ComboBoxItem Content="错误" />
                         </ComboBox>
-                        <TextBox x:Name="LogFilterTextBox" Grid.Column="5" Classes="form" Width="168" VerticalAlignment="Center" PlaceholderText="筛选文本" />
+                        <TextBox x:Name="LogFilterTextBox" Grid.Column="5" Classes="form" Width="210" VerticalAlignment="Center" PlaceholderText="筛选文本" />
                     </Grid>
                 </Border>
 
-                <Grid Grid.Row="1" ColumnDefinitions="*,Auto,268">
-                    <ScrollViewer x:Name="LogScrollViewer" Grid.Column="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-                        <StackPanel x:Name="LogOutputPanel" Margin="6,8" />
-                    </ScrollViewer>
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto,300">
+                    <!-- 输出区使用深色控制台底色，等宽文字按级别着色 -->
+                    <Border Grid.Column="0" Background="{DynamicResource AppConsoleBrush}">
+                        <ScrollViewer x:Name="LogScrollViewer" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="LogOutputPanel" Margin="14,12" />
+                        </ScrollViewer>
+                    </Border>
 
-                    <Border Grid.Column="1" Width="1" Background="{DynamicResource AppOutlineBrush}" />
+                    <Border Grid.Column="1" Width="1" Background="{DynamicResource AppOutlineSubtleBrush}" />
 
                     <!-- 事件详情：展示当前选中日志行的完整内容 -->
                     <Grid Grid.Column="2" RowDefinitions="Auto,*">
-                        <Border Grid.Row="0" Classes="panel-header" Background="Transparent" MinHeight="38" Padding="14,0">
+                        <Border Grid.Row="0" Classes="panel-header">
                             <TextBlock Classes="section-title" VerticalAlignment="Center" Text="事件详情" />
                         </Border>
                         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                            <StackPanel Margin="14,12" Spacing="11">
-                                <StackPanel Spacing="4">
+                            <StackPanel Margin="20,16" Spacing="12">
+                                <StackPanel Spacing="5">
                                     <TextBlock Classes="hint" Text="日志内容" />
-                                    <TextBlock x:Name="DetailMessageText" Classes="mono" FontSize="11" Foreground="{DynamicResource AppTextStrongBrush}" TextWrapping="Wrap" Text="未选择日志行" />
+                                    <TextBlock x:Name="DetailMessageText" Classes="mono" FontSize="12" Foreground="{DynamicResource AppTextStrongBrush}" TextWrapping="Wrap" Text="未选择日志行" />
                                 </StackPanel>
-                                <Border Height="1" Background="{DynamicResource AppOutlineSubtleBrush}" />
-                                <Grid ColumnDefinitions="56,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
-                                    <TextBlock Classes="muted" FontSize="11" Text="级别" />
-                                    <TextBlock x:Name="DetailLevelText" Grid.Column="1" FontSize="11" Foreground="{DynamicResource AppTextStrongBrush}" Text="--" />
-                                    <TextBlock Grid.Row="1" Classes="muted" FontSize="11" Text="时间" />
-                                    <TextBlock x:Name="DetailTimeText" Grid.Row="1" Grid.Column="1" Classes="mono" FontSize="11" Foreground="{DynamicResource AppTextStrongBrush}" Text="--" />
-                                    <TextBlock Grid.Row="2" Classes="muted" FontSize="11" Text="来源" />
-                                    <TextBlock x:Name="DetailSourceText" Grid.Row="2" Grid.Column="1" FontSize="11" Foreground="{DynamicResource AppTextStrongBrush}" TextWrapping="Wrap" Text="--" />
+                                <Border Classes="section-divider" />
+                                <Grid ColumnDefinitions="48,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+                                    <TextBlock Classes="hint" Text="级别" />
+                                    <TextBlock x:Name="DetailLevelText" Grid.Column="1" FontSize="13" Foreground="{DynamicResource AppTextStrongBrush}" Text="--" />
+                                    <TextBlock Grid.Row="1" Classes="hint" Text="时间" />
+                                    <TextBlock x:Name="DetailTimeText" Grid.Row="1" Grid.Column="1" Classes="mono" FontSize="12" Foreground="{DynamicResource AppTextStrongBrush}" Text="--" />
+                                    <TextBlock Grid.Row="2" Classes="hint" Text="来源" />
+                                    <TextBlock x:Name="DetailSourceText" Grid.Row="2" Grid.Column="1" FontSize="13" Foreground="{DynamicResource AppTextStrongBrush}" TextWrapping="Wrap" Text="--" />
                                 </Grid>
                             </StackPanel>
                         </ScrollViewer>
@@ -85,11 +88,11 @@
                 </Grid>
 
                 <!-- 底部统计条：级别计数与滚动状态 -->
-                <Border Grid.Row="2" Padding="11,0" MinHeight="28" Background="{DynamicResource AppPanelAltBrush}" BorderBrush="{DynamicResource AppOutlineBrush}" BorderThickness="0,1,0,0">
+                <Border Grid.Row="2" Padding="20,0" MinHeight="38" Background="{DynamicResource AppPanelBrush}" BorderBrush="{DynamicResource AppOutlineSubtleBrush}" BorderThickness="0,1,0,0" CornerRadius="0,0,5,5">
                     <Grid ColumnDefinitions="Auto,*,Auto">
-                        <TextBlock x:Name="LogCountsText" Classes="status-bar-text" FontSize="10" Text="信息 0   系统 0   错误 0" />
-                        <TextBlock x:Name="LogFilterSummaryText" Grid.Column="1" Classes="status-bar-text" FontSize="10" HorizontalAlignment="Center" Text="" />
-                        <TextBlock x:Name="AutoScrollStateText" Grid.Column="2" Classes="status-bar-text" FontSize="10" Text="自动滚动：开启" />
+                        <TextBlock x:Name="LogCountsText" Classes="status-text" Text="信息 0   系统 0   错误 0" />
+                        <TextBlock x:Name="LogFilterSummaryText" Grid.Column="1" Classes="status-text" HorizontalAlignment="Center" Text="" />
+                        <TextBlock x:Name="AutoScrollStateText" Grid.Column="2" Classes="status-text" Text="自动滚动：开启" />
                     </Grid>
                 </Border>
             </Grid>

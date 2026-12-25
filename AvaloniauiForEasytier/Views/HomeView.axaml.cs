@@ -1,11 +1,11 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using AvaloniauiForEasytier.Services;
+using AvaloniauiForEasytier.Styles;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,20 +13,12 @@ using System.Linq;
 namespace AvaloniauiForEasytier.Views;
 
 /// <summary>
-/// 显示网络运行总览、网络快照和最近活动的主页。
+/// 显示网络运行总览、网络卡片和最近活动的主页。
 /// </summary>
 public partial class HomeView : UserControl
 {
     /// <summary>最近活动区域最多保留的输出条数。</summary>
     private const int MaxRecentActivityCount = 6;
-
-    private static readonly IBrush RunningBrush = new SolidColorBrush(Color.Parse("#12B76A"));
-    private static readonly IBrush TransitionBrush = new SolidColorBrush(Color.Parse("#D97706"));
-    private static readonly IBrush FailedBrush = new SolidColorBrush(Color.Parse("#F04438"));
-    private static readonly IBrush StoppedBrush = new SolidColorBrush(Color.Parse("#98A2B3"));
-    private static readonly IBrush MessageBrush = new SolidColorBrush(Color.Parse("#475467"));
-    private static readonly IBrush StrongTextBrush = new SolidColorBrush(Color.Parse("#344054"));
-    private static readonly IBrush TitleTextBrush = new SolidColorBrush(Color.Parse("#17212F"));
 
     private readonly NetworkProfileRepository? _repository;
     private readonly NetworkRuntimeManager? _runtimeManager;
@@ -126,21 +118,7 @@ public partial class HomeView : UserControl
         }
     }
 
-    /// <summary>
-    /// 响应网络快照行点击并打开对应网络详情。
-    /// </summary>
-    /// <param name="sender">触发事件的快照行容器，类型为对象，可为空，非必填。</param>
-    /// <param name="e">指针按下事件参数，类型为 PointerPressedEventArgs，不可为空，必填。</param>
-    private void SnapshotRow_PointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        // 只响应鼠标左键，避免右键或中键误触发页面跳转。
-        if (sender is Border { Tag: long profileId } && e.GetCurrentPoint(null).Properties.IsLeftButtonPressed)
-        {
-            _openNetworkDetail?.Invoke(profileId);
-        }
-    }
-
-    /// <summary>刷新汇总卡片、网络快照和批量按钮。</summary>
+    /// <summary>刷新运行状态面板、网络卡片和批量按钮。</summary>
     private void RenderOverview()
     {
         if (_repository is null || _runtimeManager is null) return;
@@ -148,15 +126,18 @@ public partial class HomeView : UserControl
         var runningCount = _runtimeManager.RunningCount;
         var autoStartCount = _profiles.Count(profile => profile.AutoStart);
 
-        // 服务状态卡片显示整体运行情况；没有网络时视为未运行。
-        ServiceStatusValueText.Text = runningCount > 0 ? "运行中" : "未运行";
-        ServiceStatusDescriptionText.Text = $"运行中 {runningCount} / {_profiles.Count} 个网络";
-        SummaryStatusIndicator.Fill = runningCount > 0 ? RunningBrush : StoppedBrush;
+        // 运行状态面板显示整体运行情况；没有网络运行时视为未运行，图标和圆点同步切换配色。
+        ServiceStatusValueText.Text = runningCount > 0 ? $"{runningCount} 个网络运行中" : "网络未运行";
+        ServiceStatusDescriptionText.Text = $"共 {_profiles.Count} 个网络 · {autoStartCount} 个自动启动";
+        SummaryStatusIndicator.Fill = runningCount > 0 ? DesktopPalette.Success : DesktopPalette.Neutral;
+        SummaryStatusIcon.Foreground = runningCount > 0 ? DesktopPalette.Accent : DesktopPalette.Muted;
 
-        // 运行中的网络数用强调色区分，停止状态保持常规标题色，避免误读为异常。
-        ServiceStatusValueText.Foreground = runningCount > 0 ? RunningBrush : TitleTextBrush;
-        NetworkTotalValueText.Text = _profiles.Count.ToString();
-        AutoStartValueText.Text = autoStartCount.ToString();
+        // 有网络运行时图标块切换为强调底色，未运行时恢复中性底色。
+        SummaryStatusTile.Classes.Remove("accent");
+        if (runningCount > 0)
+        {
+            SummaryStatusTile.Classes.Add("accent");
+        }
         UpdateBatchButtons();
 
         NetworkSnapshotPanel.Children.Clear();
@@ -168,7 +149,8 @@ public partial class HomeView : UserControl
 
         foreach (var profile in _profiles)
         {
-            NetworkSnapshotPanel.Children.Add(CreateSnapshotRow(profile, _runtimeManager.GetStatus(profile.InstanceName)));
+            var status = _runtimeManager.GetStatus(profile.InstanceName);
+            NetworkSnapshotPanel.Children.Add(NetworkCardFactory.CreateCard(profile, status, profileId => _openNetworkDetail?.Invoke(profileId), null));
         }
     }
 
@@ -180,13 +162,32 @@ public partial class HomeView : UserControl
     {
         var panel = new StackPanel
         {
-            Spacing = 5,
-            Margin = new Thickness(0, 26),
+            Spacing = 6,
+            Margin = new Thickness(0, 36),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };
+
+        // 空状态用浅色方角图标块承载网络图形，与页面中的其他空状态保持一致。
+        var iconRing = new Border
+        {
+            Width = 56,
+            Height = 56,
+            CornerRadius = new CornerRadius(8),
+            Margin = new Thickness(0, 0, 0, 6),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Background = DesktopPalette.NeutralSoft,
+            Child = new PathIcon
+            {
+                Width = 24,
+                Height = 24,
+                Foreground = DesktopPalette.Placeholder,
+                Data = Geometry.Parse("M12,2A5,5 0 0,0 7,7C7,8.64 7.79,10.09 9,11V13H7A5,5 0 0,0 2,18V22H22V18A5,5 0 0,0 17,13H15V11C16.21,10.09 17,8.64 17,7A5,5 0 0,0 12,2Z")
+            }
+        };
+        panel.Children.Add(iconRing);
         panel.Children.Add(new TextBlock { Classes = { "empty-title" }, Text = "还没有保存任何网络" });
-        panel.Children.Add(new TextBlock { Classes = { "empty-caption" }, Text = "在左侧“网络”页新建网络后可在此查看运行状态" });
+        panel.Children.Add(new TextBlock { Classes = { "empty-caption" }, Text = "在“网络”页新建网络后可在此查看运行状态" });
         return panel;
     }
 
@@ -197,102 +198,6 @@ public partial class HomeView : UserControl
         var enabled = !_isBatchOperating && _profiles.Count > 0;
         StartAllButton.IsEnabled = enabled;
         StopAllButton.IsEnabled = enabled;
-    }
-
-    /// <summary>
-    /// 创建一行可点击的网络快照。
-    /// </summary>
-    /// <param name="profile">网络配置，类型为 NetworkProfile，不可为空，必填。</param>
-    /// <param name="status">该网络当前运行状态，类型为 CoreProcessStatus，取值为枚举定义的状态，必填。</param>
-    /// <returns>快照行控件，类型为 Border。</returns>
-    private Border CreateSnapshotRow(NetworkProfile profile, CoreProcessStatus status)
-    {
-        // 使用 Border 而非 Button 承载行内容：Button 模板会按内容宽度收缩，导致列无法与表头对齐。
-        var rowButton = new Border
-        {
-            Classes = { "clickable-row" },
-            Tag = profile.Id,
-            Margin = new Thickness(0, 0, 0, 1)
-        };
-        rowButton.PointerPressed += SnapshotRow_PointerPressed;
-
-        var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1.6, GridUnitType.Star)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(140, GridUnitType.Pixel)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(28, GridUnitType.Pixel)));
-
-        var nameText = new TextBlock
-        {
-            Text = profile.ProfileName,
-            FontSize = 12,
-            FontWeight = FontWeight.Medium,
-            Foreground = StrongTextBrush,
-            VerticalAlignment = VerticalAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis
-        };
-        grid.Children.Add(nameText);
-
-        // 未填写虚拟网段时显示占位说明，表示由 EasyTier 自动分配地址。
-        var subnetConfigured = !string.IsNullOrWhiteSpace(profile.Ipv4);
-        var subnetText = new TextBlock
-        {
-            Text = subnetConfigured ? profile.Ipv4!.Trim() : "自动分配",
-            FontSize = 12,
-            Foreground = new SolidColorBrush(Color.Parse(subnetConfigured ? "#475467" : "#98A2B3")),
-            VerticalAlignment = VerticalAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis
-        };
-        Grid.SetColumn(subnetText, 1);
-        grid.Children.Add(subnetText);
-
-        var statusBadge = BuildStatusBadge(status);
-        Grid.SetColumn(statusBadge, 2);
-        grid.Children.Add(statusBadge);
-
-        // 行尾箭头提示该行可以进入网络详情。
-        var chevron = new TextBlock
-        {
-            Text = "›",
-            FontSize = 16,
-            Foreground = new SolidColorBrush(Color.Parse("#98A2B3")),
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        Grid.SetColumn(chevron, 3);
-        grid.Children.Add(chevron);
-
-        rowButton.Child = grid;
-        return rowButton;
-    }
-
-    /// <summary>
-    /// 构建带状态色的运行状态徽标。
-    /// </summary>
-    /// <param name="status">运行状态，类型为 CoreProcessStatus，取值为枚举定义的状态，必填。</param>
-    /// <returns>状态徽标控件，类型为 Border。</returns>
-    private static Border BuildStatusBadge(CoreProcessStatus status)
-    {
-        var badge = new Border
-        {
-            Classes = { "badge" },
-            HorizontalAlignment = HorizontalAlignment.Left
-        };
-
-        // 徽标底色按状态切换：运行为绿色，启停过程为橙色，异常为红色，停止保持中性色。
-        var variantClass = status switch
-        {
-            CoreProcessStatus.Running => "running",
-            CoreProcessStatus.Starting or CoreProcessStatus.Stopping => "warning",
-            CoreProcessStatus.Failed => "danger",
-            _ => null
-        };
-        if (variantClass is not null)
-        {
-            badge.Classes.Add(variantClass);
-        }
-
-        badge.Child = new TextBlock { Text = GetStatusText(status) };
-        return badge;
     }
 
     /// <summary>
@@ -313,7 +218,7 @@ public partial class HomeView : UserControl
         }
 
         var row = new Grid();
-        row.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(64, GridUnitType.Pixel)));
+        row.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(72, GridUnitType.Pixel)));
         row.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
 
         // 时间列使用等宽字体，使多行输出的时间戳纵向对齐。
@@ -321,15 +226,22 @@ public partial class HomeView : UserControl
         {
             Classes = { "mono" },
             Text = eventArgs.Timestamp.LocalDateTime.ToString("HH:mm:ss"),
-            FontSize = 11,
-            Foreground = StoppedBrush,
+            FontSize = 12,
+            Foreground = DesktopPalette.Placeholder,
             VerticalAlignment = VerticalAlignment.Center
         };
+
+        // 错误输出用危险色，系统输出用强调文字色，普通输出使用常规文字色。
         var messageText = new TextBlock
         {
             Text = $"{instanceName}：{message}",
-            FontSize = 11,
-            Foreground = eventArgs.Kind == CoreOutputKind.StandardError ? FailedBrush : MessageBrush,
+            FontSize = 13,
+            Foreground = eventArgs.Kind switch
+            {
+                CoreOutputKind.StandardError => DesktopPalette.Danger,
+                CoreOutputKind.System => DesktopPalette.AccentText,
+                _ => DesktopPalette.TextSecondary
+            },
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis
         };
@@ -344,31 +256,4 @@ public partial class HomeView : UserControl
             RecentActivityPanel.Children.RemoveAt(0);
         }
     }
-
-    /// <summary>
-    /// 获取运行状态对应的显示颜色。
-    /// </summary>
-    /// <param name="status">运行状态，类型为 CoreProcessStatus，取值为枚举定义的状态，必填。</param>
-    /// <returns>状态颜色画刷，类型为 IBrush。</returns>
-    private static IBrush GetStatusBrush(CoreProcessStatus status) => status switch
-    {
-        CoreProcessStatus.Running => RunningBrush,
-        CoreProcessStatus.Starting or CoreProcessStatus.Stopping => TransitionBrush,
-        CoreProcessStatus.Failed => FailedBrush,
-        _ => StoppedBrush
-    };
-
-    /// <summary>
-    /// 获取运行状态的中文文本。
-    /// </summary>
-    /// <param name="status">运行状态，类型为 CoreProcessStatus，取值为枚举定义的状态，必填。</param>
-    /// <returns>状态文本，类型为字符串。</returns>
-    private static string GetStatusText(CoreProcessStatus status) => status switch
-    {
-        CoreProcessStatus.Running => "运行中",
-        CoreProcessStatus.Starting => "启动中",
-        CoreProcessStatus.Stopping => "停止中",
-        CoreProcessStatus.Failed => "异常",
-        _ => "已停止"
-    };
 }

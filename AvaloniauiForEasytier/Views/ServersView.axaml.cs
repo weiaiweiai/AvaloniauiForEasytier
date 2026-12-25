@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using AvaloniauiForEasytier.Services;
+using AvaloniauiForEasytier.Styles;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -48,12 +49,31 @@ public partial class ServersView : UserControl
         {
             var empty = new StackPanel
             {
-                Spacing = 5,
-                Margin = new Thickness(0, 34),
+                Spacing = 6,
+                Margin = new Thickness(0, 36),
                 HorizontalAlignment = HorizontalAlignment.Center
             };
+
+            // 空状态用浅色方角图标块承载服务器图形。
+            var iconRing = new Border
+            {
+                Width = 48,
+                Height = 48,
+                CornerRadius = new CornerRadius(8),
+                Margin = new Thickness(0, 0, 0, 6),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Background = DesktopPalette.NeutralSoft,
+                Child = new PathIcon
+                {
+                    Width = 22,
+                    Height = 22,
+                    Foreground = DesktopPalette.Placeholder,
+                    Data = Geometry.Parse("M6,2H18A2,2 0 0,1 20,4V8A2,2 0 0,1 18,10H6A2,2 0 0,1 4,8V4A2,2 0 0,1 6,2M6,14H18A2,2 0 0,1 20,16V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V16A2,2 0 0,1 6,14M7,5V7H9V5H7M7,17V19H9V17H7Z")
+                }
+            };
+            empty.Children.Add(iconRing);
             empty.Children.Add(new TextBlock { Classes = { "empty-title" }, Text = "地址簿还没有服务器" });
-            empty.Children.Add(new TextBlock { Classes = { "empty-caption" }, Text = "点击右上角“添加服务器”新增入口节点地址" });
+            empty.Children.Add(new TextBlock { Classes = { "empty-caption" }, Text = "点击右上角的“添加服务器”新增入口节点地址" });
             ServerRowsPanel.Children.Add(empty);
             return;
         }
@@ -75,38 +95,45 @@ public partial class ServersView : UserControl
         var row = new Border
         {
             Classes = { "table-row" },
-            MinHeight = 44,
-            Padding = new Thickness(14, 8),
             BorderThickness = isLastRow ? new Thickness(0) : new Thickness(0, 0, 0, 1)
         };
 
         var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(200, GridUnitType.Pixel)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(2, GridUnitType.Star)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(150, GridUnitType.Pixel)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(124, GridUnitType.Pixel)));
+        grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
+        grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+        grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
 
-        var nameText = new TextBlock
+        // 行首图标块用蓝色系区分服务器对象，与网络卡片的绿色图标块形成对比。
+        var icon = new Border
         {
-            Classes = { "table-cell" },
-            Text = endpoint.Name,
-            FontWeight = FontWeight.Medium
+            Classes = { "tile", "blue" },
+            Width = 40,
+            Height = 40,
+            CornerRadius = new CornerRadius(12),
+            Margin = new Thickness(0, 0, 16, 0),
+            Child = new PathIcon
+            {
+                Width = 18,
+                Height = 18,
+                Data = Geometry.Parse("M6,2H18A2,2 0 0,1 20,4V8A2,2 0 0,1 18,10H6A2,2 0 0,1 4,8V4A2,2 0 0,1 6,2M6,14H18A2,2 0 0,1 20,16V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V16A2,2 0 0,1 6,14M7,5V7H9V5H7M7,17V19H9V17H7Z")
+            }
         };
-        grid.Children.Add(nameText);
+        grid.Children.Add(icon);
 
-        // 节点地址使用等宽字体，便于逐字符核对协议、主机和端口。
-        var addressText = new TextBlock
-        {
-            Classes = { "table-cell", "mono" },
-            Text = endpoint.Address
-        };
-        Grid.SetColumn(addressText, 1);
-        grid.Children.Add(addressText);
+        // 名称在上、地址在下，节点地址使用等宽字体，便于逐字符核对协议、主机和端口。
+        var textPanel = new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
+        textPanel.Children.Add(new TextBlock { Classes = { "row-title" }, Text = endpoint.Name });
+        textPanel.Children.Add(new TextBlock { Classes = { "row-meta", "mono" }, Text = endpoint.Address });
+        Grid.SetColumn(textPanel, 1);
+        grid.Children.Add(textPanel);
 
         var createdText = new TextBlock
         {
-            Classes = { "table-cell-muted" },
-            Text = endpoint.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+            Classes = { "hint" },
+            Margin = new Thickness(16, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Text = $"添加于 {endpoint.CreatedAt:yyyy-MM-dd HH:mm}"
         };
         Grid.SetColumn(createdText, 2);
         grid.Children.Add(createdText);
@@ -118,7 +145,7 @@ public partial class ServersView : UserControl
             VerticalAlignment = VerticalAlignment.Center
         };
         editButton.Classes.Add("row-action");
-        editButton.Classes.Add("outline");
+        editButton.Classes.Add("ghost");
         editButton.Click += ServerRowEditButton_Click;
 
         // 删除是不可逆操作，使用危险样式与编辑按钮区分。
@@ -136,6 +163,7 @@ public partial class ServersView : UserControl
         {
             Orientation = Orientation.Horizontal,
             Spacing = 6,
+            Margin = new Thickness(12, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center
         };
         actionPanel.Children.Add(editButton);

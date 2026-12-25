@@ -1,156 +1,239 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Styles.Resources>
-        <!-- 工作区与面板底色 -->
-        <SolidColorBrush x:Key="AppWorkspaceBrush" Color="#F1F3F5" />
+        <!-- ================= 表面与描边：浅色平面，面板只靠 1px 描边区分 ================= -->
+        <SolidColorBrush x:Key="AppWorkspaceBrush" Color="#F3F4F6" />
         <SolidColorBrush x:Key="AppPanelBrush" Color="#FFFFFF" />
         <SolidColorBrush x:Key="AppPanelAltBrush" Color="#F7F8FA" />
-        <SolidColorBrush x:Key="AppPanelSubtleBrush" Color="#FBFCFD" />
-        <SolidColorBrush x:Key="AppRowHoverBrush" Color="#F2F5F7" />
-        <SolidColorBrush x:Key="AppOutlineBrush" Color="#D9DEE6" />
-        <SolidColorBrush x:Key="AppOutlineSubtleBrush" Color="#EEF1F5" />
-        <SolidColorBrush x:Key="AppOutlineStrongBrush" Color="#C7CED8" />
+        <SolidColorBrush x:Key="AppRowHoverBrush" Color="#F2F6FA" />
+        <SolidColorBrush x:Key="AppOutlineBrush" Color="#E1E5EA" />
+        <SolidColorBrush x:Key="AppOutlineSubtleBrush" Color="#ECEEF2" />
+        <SolidColorBrush x:Key="AppOutlineStrongBrush" Color="#CFD5DD" />
 
-        <!-- 文本层级 -->
-        <SolidColorBrush x:Key="AppTextBrush" Color="#17212F" />
-        <SolidColorBrush x:Key="AppTextStrongBrush" Color="#344054" />
-        <SolidColorBrush x:Key="AppTextSecondaryBrush" Color="#475467" />
-        <SolidColorBrush x:Key="AppMutedBrush" Color="#667085" />
-        <SolidColorBrush x:Key="AppPlaceholderBrush" Color="#98A2B3" />
+        <!-- ================= 文本层级 ================= -->
+        <SolidColorBrush x:Key="AppTextBrush" Color="#1B1F24" />
+        <SolidColorBrush x:Key="AppTextStrongBrush" Color="#2B3138" />
+        <SolidColorBrush x:Key="AppTextSecondaryBrush" Color="#4B5563" />
+        <SolidColorBrush x:Key="AppMutedBrush" Color="#7A8491" />
+        <SolidColorBrush x:Key="AppPlaceholderBrush" Color="#A6AEB9" />
 
-        <!-- 侧边导航 -->
-        <SolidColorBrush x:Key="AppNavBrush" Color="#202936" />
-        <SolidColorBrush x:Key="AppNavEdgeBrush" Color="#121923" />
-        <SolidColorBrush x:Key="AppNavHoverBrush" Color="#2B3645" />
-        <SolidColorBrush x:Key="AppNavSelectedBrush" Color="#344355" />
-        <SolidColorBrush x:Key="AppNavTextBrush" Color="#C7D0DC" />
-        <SolidColorBrush x:Key="AppNavTitleBrush" Color="#91A0B2" />
-        <SolidColorBrush x:Key="AppNavMutedBrush" Color="#76869A" />
-        <SolidColorBrush x:Key="AppNavCardBrush" Color="#18212C" />
-        <SolidColorBrush x:Key="AppNavDividerBrush" Color="#334050" />
+        <!-- ================= 强调色与状态色 ================= -->
+        <!-- 蓝色只用于选中态、链接和开关；主操作按钮使用深色实底 -->
+        <SolidColorBrush x:Key="AppAccentBrush" Color="#2F8FE8" />
+        <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#E8F3FD" />
+        <SolidColorBrush x:Key="AppAccentBorderBrush" Color="#9CCBF5" />
+        <SolidColorBrush x:Key="AppAccentTextBrush" Color="#1769B8" />
+        <SolidColorBrush x:Key="AppPrimaryBrush" Color="#1F2328" />
+        <SolidColorBrush x:Key="AppPrimaryHoverBrush" Color="#30363D" />
+        <SolidColorBrush x:Key="AppPrimaryPressedBrush" Color="#0D1117" />
+        <SolidColorBrush x:Key="AppSuccessBrush" Color="#22B573" />
+        <SolidColorBrush x:Key="AppSuccessSoftBrush" Color="#E7F7EF" />
+        <SolidColorBrush x:Key="AppSuccessTextBrush" Color="#15803D" />
+        <SolidColorBrush x:Key="AppWarningBrush" Color="#E0A030" />
+        <SolidColorBrush x:Key="AppWarningSoftBrush" Color="#FDF4E3" />
+        <SolidColorBrush x:Key="AppWarningTextBrush" Color="#A1620A" />
+        <SolidColorBrush x:Key="AppDangerBrush" Color="#E5484D" />
+        <SolidColorBrush x:Key="AppDangerSoftBrush" Color="#FDECEC" />
+        <SolidColorBrush x:Key="AppDangerTextBrush" Color="#B4232A" />
+        <SolidColorBrush x:Key="AppNeutralSoftBrush" Color="#F1F3F6" />
 
-        <!-- 强调色与状态色 -->
-        <SolidColorBrush x:Key="AppAccentBrush" Color="#0F9F8F" />
-        <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#0D9284" />
-        <SolidColorBrush x:Key="AppAccentPressedBrush" Color="#0B7C70" />
-        <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#E7F5F2" />
-        <SolidColorBrush x:Key="AppAccentTextBrush" Color="#0F766E" />
-        <SolidColorBrush x:Key="AppSuccessBrush" Color="#12B76A" />
-        <SolidColorBrush x:Key="AppSuccessSoftBrush" Color="#E7F6EE" />
-        <SolidColorBrush x:Key="AppSuccessTextBrush" Color="#05803C" />
-        <SolidColorBrush x:Key="AppWarningBrush" Color="#D97706" />
-        <SolidColorBrush x:Key="AppWarningSoftBrush" Color="#FFF7E6" />
-        <SolidColorBrush x:Key="AppWarningTextBrush" Color="#9A5B08" />
-        <SolidColorBrush x:Key="AppDangerBrush" Color="#F04438" />
-        <SolidColorBrush x:Key="AppDangerSoftBrush" Color="#FEECEB" />
-        <SolidColorBrush x:Key="AppDangerTextBrush" Color="#B42318" />
-        <SolidColorBrush x:Key="AppNeutralSoftBrush" Color="#F0F2F5" />
+        <!-- ================= 辅助色：区分对象类型 ================= -->
+        <SolidColorBrush x:Key="AppBlueBrush" Color="#2F8FE8" />
+        <SolidColorBrush x:Key="AppBlueSoftBrush" Color="#E8F3FD" />
+        <SolidColorBrush x:Key="AppAmberBrush" Color="#D9822B" />
+        <SolidColorBrush x:Key="AppAmberSoftBrush" Color="#FDF1E3" />
+
+        <!-- ================= 深色表面：日志控制台 ================= -->
+        <SolidColorBrush x:Key="AppConsoleBrush" Color="#151A21" />
+        <SolidColorBrush x:Key="AppConsoleRowHoverBrush" Color="#1E252E" />
+        <SolidColorBrush x:Key="AppConsoleSelectedBrush" Color="#14395E" />
     </Styles.Resources>
-    <!-- 文字层级：页面标题、区块标题、字段标签和弱化说明 -->
+
+    <!-- ================= 文字层级 ================= -->
     <Style Selector="TextBlock.page-title">
-        <Setter Property="FontSize" Value="19" />
-        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
     </Style>
     <Style Selector="TextBlock.page-caption">
-        <Setter Property="FontSize" Value="11" />
-        <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
-        <Setter Property="VerticalAlignment" Value="Bottom" />
-        <Setter Property="Margin" Value="0,0,0,3" />
-    </Style>
-    <Style Selector="TextBlock.section-title">
         <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.group-title">
+        <Setter Property="FontSize" Value="18" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
     </Style>
-    <Style Selector="TextBlock.group-title">
-        <Setter Property="FontSize" Value="14" />
+    <Style Selector="TextBlock.section-title">
+        <Setter Property="FontSize" Value="16" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
     </Style>
     <Style Selector="TextBlock.field-label">
         <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
     </Style>
     <Style Selector="TextBlock.muted">
         <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
     </Style>
     <Style Selector="TextBlock.hint">
-        <Setter Property="FontSize" Value="10" />
-        <Setter Property="Foreground" Value="{DynamicResource AppPlaceholderBrush}" />
-    </Style>
-    <Style Selector="TextBlock.metric-value">
-        <Setter Property="FontSize" Value="22" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
     </Style>
     <Style Selector="TextBlock.mono">
         <Setter Property="FontFamily" Value="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" />
     </Style>
+    <Style Selector="TextBlock.summary-title">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.summary-note">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.row-title">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.row-meta">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
 
-    <!-- 面板容器：普通面板、次级底色面板和表单分区 -->
+    <!-- ================= 卡片与分区 ================= -->
     <Style Selector="Border.panel">
         <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="6" />
     </Style>
-    <Style Selector="Border.panel.subtle">
-        <Setter Property="Background" Value="{DynamicResource AppPanelSubtleBrush}" />
-    </Style>
     <Style Selector="Border.panel-header">
-        <Setter Property="Background" Value="{DynamicResource AppPanelAltBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineSubtleBrush}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
-        <Setter Property="Padding" Value="13,0" />
-        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Padding" Value="20,0" />
+        <Setter Property="MinHeight" Value="48" />
     </Style>
     <Style Selector="Border.panel-header > Grid">
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <!-- 命令按钮：统一高度和圆角，便于工具栏横向排列 -->
-    <Style Selector="Button.toolbar">
-        <Setter Property="MinHeight" Value="30" />
-        <Setter Property="Height" Value="30" />
-        <Setter Property="Padding" Value="12,0" />
-        <Setter Property="CornerRadius" Value="5" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Style Selector="Border.field-box">
+        <Setter Property="Background" Value="{DynamicResource AppPanelAltBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="16,12" />
     </Style>
-    <Style Selector="Button.row-action">
-        <Setter Property="Height" Value="26" />
-        <Setter Property="MinHeight" Value="26" />
-        <Setter Property="MinWidth" Value="52" />
-        <Setter Property="Padding" Value="10,0" />
-        <Setter Property="CornerRadius" Value="4" />
-        <Setter Property="FontSize" Value="11" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Style Selector="Border.section-divider">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Background" Value="{DynamicResource AppOutlineSubtleBrush}" />
     </Style>
 
-    <!-- 主操作按钮 -->
+    <!-- 顶部导航栏与底部状态栏：窗口外壳的两条横条 -->
+    <Style Selector="Border.topbar">
+        <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="Height" Value="52" />
+    </Style>
+    <Style Selector="Border.statusbar">
+        <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineBrush}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="MinHeight" Value="30" />
+    </Style>
+
+    <!-- 网络卡片：每条网络一张卡片，整卡可点击进入详情；悬停时描边变蓝 -->
+    <Style Selector="Border.network-card">
+        <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="18,16" />
+        <Setter Property="Margin" Value="0,0,0,10" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Border.network-card:pointerover">
+        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+    </Style>
+
+    <!-- 图标块：承载对象类型图形，尺寸由使用处指定 -->
+    <Style Selector="Border.tile">
+        <Setter Property="Background" Value="{DynamicResource AppNeutralSoftBrush}" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.tile PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Border.tile.accent">
+        <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
+    </Style>
+    <Style Selector="Border.tile.accent PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+    </Style>
+    <Style Selector="Border.tile.blue">
+        <Setter Property="Background" Value="{DynamicResource AppBlueSoftBrush}" />
+    </Style>
+    <Style Selector="Border.tile.blue PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AppBlueBrush}" />
+    </Style>
+    <Style Selector="Border.tile.amber">
+        <Setter Property="Background" Value="{DynamicResource AppAmberSoftBrush}" />
+    </Style>
+    <Style Selector="Border.tile.amber PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AppAmberBrush}" />
+    </Style>
+
+    <!-- ================= 按钮 ================= -->
+    <!-- 主操作按钮：深色实底 -->
     <Style Selector="Button.accent">
-        <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
-        <Setter Property="Foreground" Value="White" />
-        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Padding" Value="18,0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource AppPrimaryBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppPrimaryBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="Button.accent:pointerover">
-        <Setter Property="Background" Value="{DynamicResource AppAccentHoverBrush}" />
+        <Setter Property="Background" Value="{DynamicResource AppPrimaryHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppPrimaryHoverBrush}" />
         <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.accent:pressed">
-        <Setter Property="Background" Value="{DynamicResource AppAccentPressedBrush}" />
+        <Setter Property="Background" Value="{DynamicResource AppPrimaryPressedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppPrimaryPressedBrush}" />
         <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.accent:disabled">
         <Setter Property="Background" Value="{DynamicResource AppOutlineStrongBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineStrongBrush}" />
         <Setter Property="Foreground" Value="White" />
     </Style>
 
     <!-- 次级描边按钮 -->
     <Style Selector="Button.outline">
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Padding" Value="18,0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource AppTextStrongBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineStrongBrush}" />
@@ -159,7 +242,7 @@
     <Style Selector="Button.outline:pointerover">
         <Setter Property="Background" Value="{DynamicResource AppPanelAltBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AppMutedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppPlaceholderBrush}" />
     </Style>
     <Style Selector="Button.outline:pressed">
         <Setter Property="Background" Value="{DynamicResource AppNeutralSoftBrush}" />
@@ -171,176 +254,391 @@
         <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineBrush}" />
     </Style>
 
-    <!-- 危险操作按钮：仅在删除等不可逆操作上使用 -->
+    <!-- 文字按钮：低强调操作 -->
+    <Style Selector="Button.ghost">
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.ghost:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppNeutralSoftBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+    </Style>
+    <Style Selector="Button.ghost:pressed">
+        <Setter Property="Background" Value="{DynamicResource AppOutlineBrush}" />
+    </Style>
+    <Style Selector="Button.ghost:disabled">
+        <Setter Property="Foreground" Value="{DynamicResource AppPlaceholderBrush}" />
+    </Style>
+
+    <!-- 危险操作按钮：平时只显示文字，悬停时才出现浅红底色 -->
     <Style Selector="Button.danger">
-        <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource AppDangerTextBrush}" />
-        <Setter Property="BorderBrush" Value="#F1A9A2" />
+        <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="Button.danger:pointerover">
         <Setter Property="Background" Value="{DynamicResource AppDangerSoftBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource AppDangerTextBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AppDangerBrush}" />
+    </Style>
+    <Style Selector="Button.danger:pressed">
+        <Setter Property="Background" Value="#FBDADA" />
     </Style>
     <Style Selector="Button.danger:disabled">
-        <Setter Property="Background" Value="{DynamicResource AppPanelAltBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource AppPlaceholderBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineBrush}" />
     </Style>
 
-    <!-- 图标按钮：工具栏和列表行内的小型方形按钮 -->
-    <Style Selector="Button.icon">
-        <Setter Property="Width" Value="27" />
-        <Setter Property="Height" Value="27" />
-        <Setter Property="MinWidth" Value="27" />
-        <Setter Property="MinHeight" Value="27" />
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="CornerRadius" Value="5" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <!-- 列表行内按钮：在按钮变体之后声明，覆盖为紧凑尺寸 -->
+    <Style Selector="Button.row-action">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="MinWidth" Value="56" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
-    <Style Selector="Button.icon:pointerover">
+
+    <!-- 返回按钮：位于详情页左上角 -->
+    <Style Selector="Button.back">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.back:pointerover">
         <Setter Property="Background" Value="{DynamicResource AppNeutralSoftBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
     </Style>
-    <!-- 表格：表头、单元格与数据行 -->
-    <Style Selector="TextBlock.table-header">
-        <Setter Property="FontSize" Value="11" />
+
+    <!-- 卡片内快捷操作：启动为蓝色描边，停止为中性描边 -->
+    <Style Selector="Button.card-action">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.card-action.start">
+        <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppAccentTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBorderBrush}" />
+    </Style>
+    <Style Selector="Button.card-action.start:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+    </Style>
+    <Style Selector="Button.card-action.stop">
+        <Setter Property="Background" Value="{DynamicResource AppNeutralSoftBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineBrush}" />
+    </Style>
+    <Style Selector="Button.card-action.stop:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppOutlineBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+    </Style>
+    <Style Selector="Button.card-action:disabled">
+        <Setter Property="Opacity" Value="0.5" />
+    </Style>
+
+    <!-- ================= 表单控件 ================= -->
+    <Style Selector="TextBox.form">
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextStrongBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineStrongBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="CaretBrush" Value="{DynamicResource AppAccentBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource AppAccentBorderBrush}" />
+        <Setter Property="WatermarkForeground" Value="{DynamicResource AppPlaceholderBrush}" />
+    </Style>
+    <Style Selector="TextBox.form:focus">
+        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+    </Style>
+    <Style Selector="ComboBox.form">
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextStrongBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineStrongBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+
+    <!-- 勾选框：自绘模板，保证与强调色一致 -->
+    <Style Selector="CheckBox">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextStrongBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="CheckBox">
+                <Grid ColumnDefinitions="Auto,*">
+                    <Border x:Name="Box" Width="18" Height="18" CornerRadius="4" BorderThickness="1.5"
+                            BorderBrush="{DynamicResource AppOutlineStrongBrush}" Background="{DynamicResource AppPanelBrush}"
+                            VerticalAlignment="Center">
+                        <Path x:Name="CheckMark" Width="11" Height="11" Stretch="Uniform" IsVisible="False"
+                              Stroke="White" StrokeThickness="2.4" Data="M2,6 L5,9 L10,3" />
+                    </Border>
+                    <ContentPresenter Grid.Column="1" Margin="10,0,0,0" Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center"
+                                      TextElement.Foreground="{TemplateBinding Foreground}" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="CheckBox:pointerover /template/ Border#Box">
+        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+    </Style>
+    <Style Selector="CheckBox:checked /template/ Border#Box">
+        <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+    </Style>
+    <Style Selector="CheckBox:checked /template/ Path#CheckMark">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="CheckBox:disabled">
+        <Setter Property="Opacity" Value="0.5" />
+    </Style>
+
+    <!-- 开关：自绘模板，轨道与滑块颜色跟随强调色 -->
+    <Style Selector="ToggleButton.switch">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="MinWidth" Value="44" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ToggleButton">
+                <Border x:Name="Track" Background="{DynamicResource AppOutlineStrongBrush}" CornerRadius="12">
+                    <Border x:Name="Knob" Width="20" Height="20" Margin="2" CornerRadius="10"
+                            Background="White" HorizontalAlignment="Left" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ToggleButton.switch:pointerover /template/ Border#Track">
+        <Setter Property="Background" Value="{DynamicResource AppPlaceholderBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.switch:checked /template/ Border#Track">
+        <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.switch:checked /template/ Border#Knob">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="ToggleButton.switch:checked:pointerover /template/ Border#Track">
+        <Setter Property="Background" Value="{DynamicResource AppAccentTextBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.switch:disabled">
+        <Setter Property="Opacity" Value="0.5" />
+    </Style>
+
+    <!-- ================= 列表与表格 ================= -->
+    <Style Selector="TextBlock.table-header">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
-    <Style Selector="TextBlock.table-cell">
+    <Style Selector="TextBlock.table-header-num">
         <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{DynamicResource AppTextStrongBrush}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.table-cell-strong">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
     <Style Selector="TextBlock.table-cell-muted">
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.table-cell-mono">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+        <Setter Property="FontFamily" Value="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.table-cell-num">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+        <Setter Property="FontFamily" Value="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
     <Style Selector="Border.table-header-row">
         <Setter Property="Background" Value="{DynamicResource AppPanelAltBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineSubtleBrush}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
-        <Setter Property="Padding" Value="11,8" />
+        <Setter Property="CornerRadius" Value="5,5,0,0" />
+        <Setter Property="Padding" Value="20,11" />
     </Style>
     <Style Selector="Border.table-row">
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineSubtleBrush}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
-        <Setter Property="Padding" Value="11,9" />
-        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="20,12" />
+        <Setter Property="MinHeight" Value="50" />
     </Style>
     <Style Selector="Border.table-row:pointerover">
         <Setter Property="Background" Value="{DynamicResource AppRowHoverBrush}" />
     </Style>
 
-    <!-- 状态徽标：以柔和底色表示运行、警告、错误和中性状态 -->
+    <!-- ================= 状态徽标 ================= -->
     <Style Selector="Border.badge">
         <Setter Property="CornerRadius" Value="4" />
         <Setter Property="Padding" Value="8,3" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Background" Value="{DynamicResource AppNeutralSoftBrush}" />
     </Style>
-    <Style Selector="Border.badge > TextBlock">
-        <Setter Property="FontSize" Value="10" />
-        <Setter Property="FontWeight" Value="SemiBold" />
+    <Style Selector="Border.badge TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.badge Ellipse.dot">
+        <Setter Property="Width" Value="6" />
+        <Setter Property="Height" Value="6" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Fill" Value="{DynamicResource AppPlaceholderBrush}" />
     </Style>
     <Style Selector="Border.badge.running">
         <Setter Property="Background" Value="{DynamicResource AppSuccessSoftBrush}" />
     </Style>
-    <Style Selector="Border.badge.running > TextBlock">
+    <Style Selector="Border.badge.running TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource AppSuccessTextBrush}" />
+    </Style>
+    <Style Selector="Border.badge.running Ellipse.dot">
+        <Setter Property="Fill" Value="{DynamicResource AppSuccessBrush}" />
     </Style>
     <Style Selector="Border.badge.warning">
         <Setter Property="Background" Value="{DynamicResource AppWarningSoftBrush}" />
     </Style>
-    <Style Selector="Border.badge.warning > TextBlock">
+    <Style Selector="Border.badge.warning TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource AppWarningTextBrush}" />
+    </Style>
+    <Style Selector="Border.badge.warning Ellipse.dot">
+        <Setter Property="Fill" Value="{DynamicResource AppWarningBrush}" />
     </Style>
     <Style Selector="Border.badge.danger">
         <Setter Property="Background" Value="{DynamicResource AppDangerSoftBrush}" />
     </Style>
-    <Style Selector="Border.badge.danger > TextBlock">
+    <Style Selector="Border.badge.danger TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource AppDangerTextBrush}" />
     </Style>
-
-    <!-- 表单控件：统一最小高度使标签与输入框对齐；不固定高度，避免占位文字被裁剪 -->
-    <Style Selector="TextBox.form">
-        <Setter Property="MinHeight" Value="30" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Padding" Value="9,5" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-    <Style Selector="ComboBox.form">
-        <Setter Property="MinHeight" Value="30" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Style Selector="Border.badge.danger Ellipse.dot">
+        <Setter Property="Fill" Value="{DynamicResource AppDangerBrush}" />
     </Style>
 
-    <!-- 可点击的表格行：整行响应点击并在悬停时反馈 -->
-    <Style Selector="Border.clickable-row">
+    <!-- ================= 顶部导航 ================= -->
+    <!-- 页面标签：图标加文字，选中项为蓝色文字并在底部显示蓝色下划线 -->
+    <Style Selector="Button.topnav">
+        <Setter Property="Padding" Value="16,0" />
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="CornerRadius" Value="5" />
-        <Setter Property="Padding" Value="11,9" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="Button">
+                <Grid Background="{TemplateBinding Background}">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      Padding="{TemplateBinding Padding}"
+                                      TextElement.Foreground="{TemplateBinding Foreground}" />
+                    <Border x:Name="Indicator" Height="2" VerticalAlignment="Bottom"
+                            Background="{DynamicResource AppAccentBrush}" IsVisible="False" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
     </Style>
-    <Style Selector="Border.clickable-row:pointerover">
-        <Setter Property="Background" Value="{DynamicResource AppRowHoverBrush}" />
+    <Style Selector="Button.topnav:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppPanelAltBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
     </Style>
-    <!-- 主侧边导航按钮 -->
-    <Style Selector="Button.nav">
-        <Setter Property="Height" Value="36" />
-        <Setter Property="Margin" Value="8,1" />
-        <Setter Property="Padding" Value="11,0" />
-        <Setter Property="HorizontalContentAlignment" Value="Left" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Foreground" Value="{DynamicResource AppNavTextBrush}" />
-        <Setter Property="CornerRadius" Value="5" />
-        <Setter Property="FontSize" Value="13" />
-    </Style>
-    <Style Selector="Button.nav:pointerover">
-        <Setter Property="Background" Value="{DynamicResource AppNavHoverBrush}" />
-        <Setter Property="Foreground" Value="White" />
-    </Style>
-    <Style Selector="Button.nav.selected">
-        <Setter Property="Background" Value="{DynamicResource AppNavSelectedBrush}" />
-        <Setter Property="Foreground" Value="White" />
+    <Style Selector="Button.topnav.selected">
+        <Setter Property="Foreground" Value="{DynamicResource AppAccentTextBrush}" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
-    <Style Selector="Button.nav.selected:pointerover">
-        <Setter Property="Background" Value="{DynamicResource AppNavSelectedBrush}" />
+    <Style Selector="Button.topnav.selected:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
     </Style>
-    <Style Selector="TextBlock.nav-group">
-        <Setter Property="Margin" Value="17,10,0,4" />
-        <Setter Property="FontSize" Value="10" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource AppNavMutedBrush}" />
+    <Style Selector="Button.topnav.selected /template/ Border#Indicator">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Button.topnav PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
+    </Style>
+    <Style Selector="Button.topnav.selected PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
     </Style>
 
-    <!-- 二级列表条目：网络列表、设置类别等纵向选择列表 -->
+    <!-- 二级列表条目：设置类别等纵向选择列表 -->
     <Style Selector="Button.list-item">
+        <Setter Property="Height" Value="42" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="5" />
-        <Setter Property="Padding" Value="10,8" />
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.list-item:pointerover">
-        <Setter Property="Background" Value="{DynamicResource AppRowHoverBrush}" />
+        <Setter Property="Background" Value="{DynamicResource AppNeutralSoftBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
     </Style>
     <Style Selector="Button.list-item.selected">
         <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
@@ -350,37 +648,75 @@
     <Style Selector="Button.list-item.selected:pointerover">
         <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
     </Style>
-
-    <!-- 标签页：贴合桌面软件的紧凑标签栏 -->
-    <Style Selector="TabItem">
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="MinHeight" Value="34" />
-        <Setter Property="Padding" Value="14,6" />
+    <Style Selector="Button.list-item Border.tile">
+        <Setter Property="Background" Value="{DynamicResource AppNeutralSoftBrush}" />
     </Style>
-    <!-- 底部状态栏：分段文字与竖线分隔符 -->
-    <Style Selector="TextBlock.status-bar-text">
-        <Setter Property="FontSize" Value="11" />
+    <Style Selector="Button.list-item PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.list-item.selected Border.tile">
+        <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
+    </Style>
+    <Style Selector="Button.list-item.selected PathIcon">
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- ================= 标签页 ================= -->
+    <!-- 文字标签，选中项为蓝色文字并在底部显示蓝色下划线；分隔线由页面垫在标签条下方 -->
+    <Style Selector="TabItem">
+        <Setter Property="MinWidth" Value="84" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="TabItem">
+                <Grid>
+                    <ContentPresenter Content="{TemplateBinding Header}"
+                                      ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      TextElement.Foreground="{TemplateBinding Foreground}" />
+                    <Border x:Name="Indicator" Height="2" VerticalAlignment="Bottom"
+                            Background="{DynamicResource AppAccentBrush}" IsVisible="False" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="TabItem:pointerover">
+        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+    </Style>
+    <Style Selector="TabItem:selected">
+        <Setter Property="Foreground" Value="{DynamicResource AppAccentTextBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TabItem:selected /template/ Border#Indicator">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+
+    <!-- ================= 状态与空状态 ================= -->
+    <Style Selector="TextBlock.status-text">
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Border.status-bar-divider">
+    <Style Selector="Border.status-divider">
         <Setter Property="Width" Value="1" />
         <Setter Property="Height" Value="13" />
         <Setter Property="Margin" Value="12,0" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Background" Value="{DynamicResource AppOutlineBrush}" />
     </Style>
-
-    <!-- 空状态：列表或表格没有数据时的居中引导区 -->
     <Style Selector="TextBlock.empty-title">
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextStrongBrush}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="TextAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.empty-caption">
-        <Setter Property="FontSize" Value="11" />
-        <Setter Property="Foreground" Value="{DynamicResource AppPlaceholderBrush}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="TextAlignment" Value="Center" />
     </Style>

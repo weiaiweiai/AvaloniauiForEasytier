@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using AvaloniauiForEasytier.Services;
+using AvaloniauiForEasytier.Styles;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,14 +20,6 @@ public partial class LogsView : UserControl
 {
     /// <summary>输出缓冲区最多保留的日志条数。</summary>
     private const int MaxBufferedEntries = 1000;
-
-    private static readonly IBrush InfoBrush = new SolidColorBrush(Color.Parse("#667085"));
-    private static readonly IBrush SystemBrush = new SolidColorBrush(Color.Parse("#0F766E"));
-    private static readonly IBrush ErrorBrush = new SolidColorBrush(Color.Parse("#D92D20"));
-    private static readonly IBrush RunningBrush = new SolidColorBrush(Color.Parse("#12B76A"));
-    private static readonly IBrush TransitionBrush = new SolidColorBrush(Color.Parse("#D97706"));
-    private static readonly IBrush FailedBrush = new SolidColorBrush(Color.Parse("#F04438"));
-    private static readonly IBrush StoppedBrush = new SolidColorBrush(Color.Parse("#98A2B3"));
 
     private readonly NetworkRuntimeManager? _runtimeManager;
 
@@ -266,7 +259,7 @@ public partial class LogsView : UserControl
             Child = new TextBlock
             {
                 Classes = { "mono" },
-                FontSize = 11,
+                FontSize = 12,
                 Foreground = GetOutputBrush(eventArgs.Kind),
                 Text = FormatEntry(instanceName, eventArgs)
             }
@@ -378,9 +371,9 @@ public partial class LogsView : UserControl
     /// <returns>文字颜色画刷，类型为 IBrush。</returns>
     private static IBrush GetOutputBrush(CoreOutputKind kind) => kind switch
     {
-        CoreOutputKind.StandardError => ErrorBrush,
-        CoreOutputKind.System => SystemBrush,
-        _ => InfoBrush
+        CoreOutputKind.StandardError => DesktopPalette.ConsoleError,
+        CoreOutputKind.System => DesktopPalette.ConsoleSystem,
+        _ => DesktopPalette.ConsoleText
     };
 
     /// <summary>
@@ -404,9 +397,9 @@ public partial class LogsView : UserControl
     /// <returns>状态颜色画刷，类型为 IBrush。</returns>
     private static IBrush GetStatusBrush(CoreProcessStatus status) => status switch
     {
-        CoreProcessStatus.Running => RunningBrush,
-        CoreProcessStatus.Starting or CoreProcessStatus.Stopping => TransitionBrush,
-        CoreProcessStatus.Failed => FailedBrush,
-        _ => StoppedBrush
+        CoreProcessStatus.Running => DesktopPalette.Success,
+        CoreProcessStatus.Starting or CoreProcessStatus.Stopping => DesktopPalette.Warning,
+        CoreProcessStatus.Failed => DesktopPalette.Danger,
+        _ => DesktopPalette.Neutral
     };
 }

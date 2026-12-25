@@ -1,12 +1,11 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Shapes;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using AvaloniauiForEasytier.Services;
+using AvaloniauiForEasytier.Styles;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,21 +14,14 @@ using System.Threading.Tasks;
 namespace AvaloniauiForEasytier.Views;
 
 /// <summary>
-/// 以网络为主体：二级边栏选择网络，右侧详情页集中启停、配置以及节点和路由查看。
+/// 以网络为主体：列表展示网络卡片，详情页集中启停、配置以及节点和路由查看。
 /// </summary>
 public partial class NetworkView : UserControl
 {
-    private static readonly IBrush StatusRunningBrush = new SolidColorBrush(Color.Parse("#12B76A"));
-    private static readonly IBrush StatusTransitionBrush = new SolidColorBrush(Color.Parse("#D97706"));
-    private static readonly IBrush StatusFailedBrush = new SolidColorBrush(Color.Parse("#F04438"));
-    private static readonly IBrush StatusStoppedBrush = new SolidColorBrush(Color.Parse("#98A2B3"));
-    private static readonly IBrush StrongTextBrush = new SolidColorBrush(Color.Parse("#344054"));
-    private static readonly IBrush MutedTextBrush = new SolidColorBrush(Color.Parse("#667085"));
-
     private readonly NetworkProfileRepository? _repository;
     private readonly ServerEndpointRepository? _serverRepository;
     private readonly NetworkRuntimeManager? _runtimeManager;
-    private List<NetworkProfile> _sidebarProfiles = new();
+    private List<NetworkProfile> _profiles = new();
     private NetworkProfile? _selectedProfile;
     private readonly DispatcherTimer? _detailDataTimer;
     private bool _isLoadingDetailData; // 标记节点路由快照是否正在采集，防止并发调用 FFI。
@@ -51,6 +43,7 @@ public partial class NetworkView : UserControl
         InitializeComponent();
         NewNetworkButton.Click += NewNetworkButton_Click;
         EmptyStateNewNetworkButton.Click += NewNetworkButton_Click;
+        BackToListButton.Click += BackToListButton_Click;
         StartNetworkButton.Click += StartNetworkButton_Click;
         DeleteNetworkButton.Click += DeleteNetworkButton_Click;
         SaveProfileButton.Click += SaveProfileButton_Click;
@@ -85,7 +78,7 @@ public partial class NetworkView : UserControl
         FillEditor(profile);
         UpdateDetailHeader();
         ShowDetail();
-        RenderSidebar();
+        RenderNetworkList();
     }
 
     /// <summary>
@@ -97,8 +90,8 @@ public partial class NetworkView : UserControl
     {
         Dispatcher.UIThread.Post(() =>
         {
-            // 侧边栏状态点始终刷新；选中网络匹配变化实例时同步详情头部。
-            RenderSidebar();
+            // 列表状态始终刷新；详情可见时同步详情头部。
+            RenderNetworkList();
             if (DetailRoot.IsVisible) UpdateDetailHeader();
 
             // 状态变化可能意味着实例刚启动或已停止，立即刷新数据标签页内容。
@@ -106,124 +99,30 @@ public partial class NetworkView : UserControl
         });
     }
 
-    /// <summary>重建二级边栏网络列表。</summary>
-    private void RenderSidebar()
+    /// <summary>重建网络卡片列表，并按是否有已保存网络切换空状态。</summary>
+    private void RenderNetworkList()
     {
         if (_repository is null || _runtimeManager is null) return;
-        _sidebarProfiles = _repository.GetAll().ToList();
-        var selectedId = _selectedProfile?.Id ?? 0;
+        _profiles = _repository.GetAll().ToList();
 
-        NetworkSidebarPanel.Children.Clear();
+        NetworkListPanel.Children.Clear();
+        ListEmptyRoot.IsVisible = _profiles.Count == 0;
 
-        // 正在编辑未保存的新网络时，列表顶部显示一个不可点击的临时条目。
-        if (selectedId == 0 && _selectedProfile is not null)
+        foreach (var profile in _profiles)
         {
-            NetworkSidebarPanel.Children.Add(BuildUnsavedSidebarItem(_selectedProfile.ProfileName));
-        }
-
-        // 没有已保存网络且不在编辑新网络时显示引导文本。
-        if (_sidebarProfiles.Count == 0)
-        {
-            if (_selectedProfile is null)
-            {
-                var hint = new TextBlock
-                {
-                    Classes = { "empty-caption" },
-                    Text = "暂无网络，点击右上角加号创建",
-                    FontSize = 11,
-                    TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(2, 10)
-                };
-                NetworkSidebarPanel.Children.Add(hint);
-            }
-            return;
-        }
-
-        foreach (var profile in _sidebarProfiles)
-        {
-            NetworkSidebarPanel.Children.Add(BuildSidebarItem(profile, selectedId));
+            var status = _runtimeManager.GetStatus(profile.InstanceName);
+            NetworkListPanel.Children.Add(NetworkCardFactory.CreateCard(profile, status, OpenNetworkDetail, ToggleNetwork));
         }
     }
 
     /// <summary>
-    /// 构造一个网络条目：外层容器内并列放置选中按钮和快捷启停按钮。
-    /// </summary>
-    /// <param name="profile">网络配置，类型为 NetworkProfile，不可为空，必填。</param>
-    /// <param name="selectedId">当前选中网络主键，类型为 long，取值为零或正数，必填。</param>
-    /// <returns>条目容器控件，类型为 Border。</returns>
-    private Border BuildSidebarItem(NetworkProfile profile, long selectedId)
-    {
-        var status = _runtimeManager!.GetStatus(profile.InstanceName);
-
-        // 容器负责选中高亮样式；内部两个按钮并列，互不嵌套，保证快捷启停可点击。
-        var container = new Border { Classes = { "sidebar-item" } };
-        if (profile.Id == selectedId)
-        {
-            container.Classes.Add("selected");
-        }
-
-        var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(32, GridUnitType.Pixel)));
-
-        // 选中区使用 Border 承载内容：Button 模板会按内容宽度收缩，导致名称无法占满条目宽度。
-        var selectButton = new Border
-        {
-            Classes = { "item-select" },
-            Child = BuildSidebarItemContent(profile, status),
-            Tag = profile.Id
-        };
-        selectButton.PointerPressed += SidebarItem_PointerPressed;
-        grid.Children.Add(selectButton);
-
-        var quickButton = CreateQuickToggleButton(profile.Id, status);
-        quickButton.Margin = new Thickness(0, 0, 5, 0);
-        Grid.SetColumn(quickButton, 1);
-        grid.Children.Add(quickButton);
-
-        container.Child = grid;
-        return container;
-    }
-
-    /// <summary>
-    /// 创建条目右侧的快捷启停图标按钮。
+    /// 启动或停止指定网络；只影响该网络，不改变当前打开的详情。
     /// </summary>
     /// <param name="profileId">网络主键，类型为 long，取值为大于零的数据库主键，必填。</param>
-    /// <param name="status">该网络当前运行状态，类型为 CoreProcessStatus，取值为枚举定义的状态，必填。</param>
-    /// <returns>快捷启停按钮，类型为 Button。</returns>
-    private Button CreateQuickToggleButton(long profileId, CoreProcessStatus status)
+    private async void ToggleNetwork(long profileId)
     {
-        // 运行或切换中的网络显示停止图标，其余显示启动图标；切换期间禁用。
-        var isStopAction = status is CoreProcessStatus.Running or CoreProcessStatus.Stopping;
-        var quickButton = new Button
-        {
-            Classes = { "quick-toggle" },
-            Tag = profileId,
-            IsEnabled = status is CoreProcessStatus.Running or CoreProcessStatus.Stopped or CoreProcessStatus.Failed,
-            VerticalAlignment = VerticalAlignment.Center,
-            Content = new PathIcon
-            {
-                Width = 12,
-                Height = 12,
-                Foreground = new SolidColorBrush(Color.Parse(isStopAction ? "#98A2B3" : "#0F9F8F")),
-                Data = Geometry.Parse(isStopAction ? "M6,6H18V18H6V6Z" : "M8,5V19L19,12L8,5Z")
-            }
-        };
-        ToolTip.SetTip(quickButton, isStopAction ? "停止网络" : "启动网络");
-        quickButton.Click += SidebarQuickToggleButton_Click;
-        return quickButton;
-    }
-
-    /// <summary>
-    /// 响应条目快捷启停按钮，启动或停止对应网络。
-    /// </summary>
-    /// <param name="sender">触发事件的快捷按钮，类型为对象，可为空，非必填。</param>
-    /// <param name="e">路由事件参数，类型为 RoutedEventArgs，不可为空，必填。</param>
-    private async void SidebarQuickToggleButton_Click(object? sender, RoutedEventArgs e)
-    {
-        // 快捷按钮与选中按钮并列，只启停对应网络，不改变当前选中网络。
-        if (_runtimeManager is null || sender is not Button { Tag: long profileId }) return;
-        var profile = _sidebarProfiles.FirstOrDefault(item => item.Id == profileId);
+        if (_runtimeManager is null) return;
+        var profile = _profiles.FirstOrDefault(item => item.Id == profileId);
         if (profile is null) return;
 
         var status = _runtimeManager.GetStatus(profile.InstanceName);
@@ -240,108 +139,25 @@ public partial class NetworkView : UserControl
     }
 
     /// <summary>
-    /// 构造侧边栏网络条目的文字内容。
+    /// 响应返回按钮，关闭详情并回到网络列表。
     /// </summary>
-    /// <param name="profile">网络配置，类型为 NetworkProfile，不可为空，必填。</param>
-    /// <param name="status">该网络当前运行状态，类型为 CoreProcessStatus，取值为枚举定义的状态，必填。</param>
-    /// <returns>条目内容控件，类型为 Control。</returns>
-    private static Control BuildSidebarItemContent(NetworkProfile profile, CoreProcessStatus status)
-    {
-        var content = new StackPanel { Spacing = 4 };
-        content.Children.Add(new TextBlock
-        {
-            Text = profile.ProfileName,
-            FontSize = 12,
-            FontWeight = FontWeight.SemiBold,
-            Foreground = StrongTextBrush,
-            TextTrimming = TextTrimming.CharacterEllipsis
-        });
+    /// <param name="sender">触发事件的返回按钮，类型为对象，可为空，非必填。</param>
+    /// <param name="e">路由事件参数，类型为 RoutedEventArgs，不可为空，必填。</param>
+    private void BackToListButton_Click(object? sender, RoutedEventArgs e) => ClearSelection();
 
-        // 副行显示状态圆点和地址分配摘要，体现每个网络的独立运行状态。
-        var addressMode = profile.DhcpEnabled
-            ? "DHCP"
-            : string.IsNullOrWhiteSpace(profile.Ipv4) ? null : profile.Ipv4.Trim();
-        var detailPanel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
-        detailPanel.Children.Add(new Ellipse
-        {
-            Width = 7,
-            Height = 7,
-            VerticalAlignment = VerticalAlignment.Center,
-            Fill = GetStatusBrush(status)
-        });
-        detailPanel.Children.Add(new TextBlock
-        {
-            Text = addressMode is null ? GetStatusText(status) : $"{GetStatusText(status)} · {addressMode}",
-            FontSize = 10,
-            Foreground = MutedTextBrush,
-            VerticalAlignment = VerticalAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis
-        });
-        content.Children.Add(detailPanel);
-        return content;
-    }
-
-    /// <summary>
-    /// 构造未保存新网络的临时条目。
-    /// </summary>
-    /// <param name="profileName">网络显示名称，类型为字符串，取值为任意文本，必填。</param>
-    /// <returns>临时条目控件，类型为 Border。</returns>
-    private static Border BuildUnsavedSidebarItem(string profileName)
-    {
-        var content = new StackPanel { Spacing = 4 };
-        content.Children.Add(new TextBlock
-        {
-            Text = profileName,
-            FontSize = 12,
-            FontWeight = FontWeight.SemiBold,
-            Foreground = StrongTextBrush,
-            TextTrimming = TextTrimming.CharacterEllipsis
-        });
-
-        // 未保存条目用虚线描边和徽标标记，与已保存网络在视觉上明确区分。
-        var badge = new Border { Classes = { "badge", "warning" }, HorizontalAlignment = HorizontalAlignment.Left };
-        badge.Child = new TextBlock { Text = "未保存" };
-        content.Children.Add(badge);
-
-        return new Border
-        {
-            Background = new SolidColorBrush(Color.Parse("#FBFCFD")),
-            BorderBrush = new SolidColorBrush(Color.Parse("#D9DEE6")),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new Avalonia.CornerRadius(5),
-            Padding = new Thickness(9, 8),
-            Margin = new Thickness(0, 0, 0, 3),
-            Child = content
-        };
-    }
-
-    /// <summary>
-    /// 响应侧边栏网络条目点击并选中该网络。
-    /// </summary>
-    /// <param name="sender">触发事件的条目容器，类型为对象，可为空，非必填。</param>
-    /// <param name="e">指针按下事件参数，类型为 PointerPressedEventArgs，不可为空，必填。</param>
-    private void SidebarItem_PointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        // 只响应鼠标左键，避免右键或中键误切换选中网络。
-        if (sender is Border { Tag: long profileId } && e.GetCurrentPoint(null).Properties.IsLeftButtonPressed)
-        {
-            OpenNetworkDetail(profileId);
-        }
-    }
-
-    /// <summary>清除选择并显示空状态。</summary>
+    /// <summary>清除选择并回到网络列表。</summary>
     private void ClearSelection()
     {
         _selectedProfile = null;
         DetailRoot.IsVisible = false;
-        DetailEmptyRoot.IsVisible = true;
-        RenderSidebar();
+        ListRoot.IsVisible = true;
+        RenderNetworkList();
     }
 
     /// <summary>显示选中网络的详情并默认打开配置标签。</summary>
     private void ShowDetail()
     {
-        DetailEmptyRoot.IsVisible = false;
+        ListRoot.IsVisible = false;
         DetailRoot.IsVisible = true;
         DetailTabControl.SelectedIndex = 0;
     }
@@ -357,7 +173,7 @@ public partial class NetworkView : UserControl
         FillEditor(_selectedProfile);
         UpdateDetailHeader();
         ShowDetail();
-        RenderSidebar();
+        RenderNetworkList();
     }
 
     /// <summary>
@@ -445,7 +261,7 @@ public partial class NetworkView : UserControl
         _repository.Save(profile);
         _selectedProfile = profile;
         UpdateDetailHeader();
-        RenderSidebar();
+        RenderNetworkList();
         ProfileStatusText.Text = profile.DhcpEnabled && string.IsNullOrWhiteSpace(profile.PeerUris)
             ? "网络已保存；DHCP 需要至少一个可达信令服务器"
             : "网络已保存";
@@ -467,8 +283,7 @@ public partial class NetworkView : UserControl
         {
             ServerListPanel.Children.Add(new TextBlock
             {
-                Classes = { "muted" },
-                FontSize = 11,
+                Classes = { "hint" },
                 Text = "服务器列表为空，请先在“服务器列表”页添加"
             });
             return;
@@ -479,7 +294,7 @@ public partial class NetworkView : UserControl
         {
             var address = server.Address.Trim();
             usedAddresses.Add(address);
-            ServerListPanel.Children.Add(CreatePeerCheckBox($"{server.Name}（{address}）", address, selectedLines.Contains(address, StringComparer.Ordinal)));
+            ServerListPanel.Children.Add(CreatePeerCheckBox(server.Name, address, selectedLines.Contains(address, StringComparer.Ordinal), false));
         }
 
         // 配置中已保存但不在地址簿中的地址以自定义条目保留，勾选状态保持原样，避免保存时丢失。
@@ -487,7 +302,7 @@ public partial class NetworkView : UserControl
         {
             if (!usedAddresses.Contains(line, StringComparer.Ordinal))
             {
-                ServerListPanel.Children.Add(CreatePeerCheckBox($"{line}（自定义地址）", line, true));
+                ServerListPanel.Children.Add(CreatePeerCheckBox("自定义地址", line, true, true));
             }
         }
     }
@@ -495,24 +310,33 @@ public partial class NetworkView : UserControl
     /// <summary>
     /// 创建一个信令服务器地址勾选行。
     /// </summary>
-    /// <param name="displayText">条目显示文本，类型为字符串，取值为名称加地址或自定义标注，必填。</param>
+    /// <param name="name">条目显示名称，类型为字符串，取值为服务器名称或自定义标注，必填。</param>
     /// <param name="address">该条目对应的地址，类型为字符串，取值去除首尾空白的节点地址，必填。</param>
     /// <param name="isChecked">是否勾选，类型为 bool；地址已在当前配置中时为真。</param>
+    /// <param name="isCustom">是否为配置中保留的自定义地址，类型为 bool；为真时名称使用弱化文字色，必填。</param>
     /// <returns>勾选行控件，类型为 CheckBox。</returns>
-    private static CheckBox CreatePeerCheckBox(string displayText, string address, bool isChecked)
+    private static CheckBox CreatePeerCheckBox(string name, string address, bool isChecked, bool isCustom)
     {
-        var checkBox = new CheckBox
+        // 名称在上、地址在下，地址使用等宽字体便于核对协议和端口。
+        var content = new StackPanel { Spacing = 2 };
+        content.Children.Add(new TextBlock
         {
-            Content = new TextBlock
-            {
-                Text = displayText,
-                FontSize = 12,
-                TextTrimming = TextTrimming.CharacterEllipsis
-            },
+            Classes = { "table-cell-strong" },
+            Text = name,
+            Foreground = isCustom ? DesktopPalette.Muted : DesktopPalette.Text
+        });
+        content.Children.Add(new TextBlock
+        {
+            Classes = { "table-cell-mono" },
+            Text = address
+        });
+
+        return new CheckBox
+        {
+            Content = content,
             Tag = address, // Tag 保存提交时使用的地址文本。
             IsChecked = isChecked
         };
-        return checkBox;
     }
 
     /// <summary>
@@ -710,8 +534,8 @@ public partial class NetworkView : UserControl
         RenderPeerRows(snapshot);
         RenderRouteRows(snapshot);
         DetailAddressText.Text = string.IsNullOrWhiteSpace(snapshot.VirtualIpv4)
-            ? "虚拟地址：等待网络分配"
-            : $"虚拟地址：{snapshot.VirtualIpv4}";
+            ? "等待网络分配"
+            : snapshot.VirtualIpv4;
         var updatedText = $"更新于 {DateTime.Now:HH:mm:ss}"; // 数据刷新时间标注。
         PeersUpdatedText.Text = updatedText;
         RoutesUpdatedText.Text = updatedText;
@@ -728,8 +552,8 @@ public partial class NetworkView : UserControl
             ? CoreProcessStatus.Stopped
             : _runtimeManager.GetStatus(_selectedProfile.InstanceName);
         DetailAddressText.Text = status == CoreProcessStatus.Running && _selectedProfile?.DhcpEnabled == true
-            ? "虚拟地址：等待网络分配"
-            : "虚拟地址：--";
+            ? "等待网络分配"
+            : "--";
 
         // 没有可展示的数据时保留表头，让用户仍能看到表格结构。
         PeersRowsPanel.Children.Clear();
@@ -751,10 +575,10 @@ public partial class NetworkView : UserControl
     {
         return new TextBlock
         {
-            Classes = { "empty-title" },
+            Classes = { "empty-caption" },
             Text = reason,
-            FontSize = 12,
-            Margin = new Thickness(18, 26),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(20, 28),
             TextWrapping = TextWrapping.Wrap
         };
     }
@@ -809,15 +633,15 @@ public partial class NetworkView : UserControl
     /// <returns>行网格，类型为 Grid。</returns>
     private static Grid CreatePeerRowGrid()
     {
-        var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(52, GridUnitType.Pixel)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1.4, GridUnitType.Star)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1.2, GridUnitType.Star)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(56, GridUnitType.Pixel)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(56, GridUnitType.Pixel)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(56, GridUnitType.Pixel)));
+        var grid = new Grid { ColumnSpacing = 12 };
+        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(64, GridUnitType.Pixel)));
+        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1.4, GridUnitType.Star)) { MinWidth = 150 });
+        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1.2, GridUnitType.Star)) { MinWidth = 130 });
         grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(72, GridUnitType.Pixel)));
         grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(72, GridUnitType.Pixel)));
+        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(72, GridUnitType.Pixel)));
+        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(84, GridUnitType.Pixel)));
+        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(84, GridUnitType.Pixel)));
         return grid;
     }
 
@@ -827,14 +651,14 @@ public partial class NetworkView : UserControl
     /// <returns>行网格，类型为 Grid。</returns>
     private static Grid CreateRouteRowGrid()
     {
-        var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(52, GridUnitType.Pixel)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1.4, GridUnitType.Star)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1.2, GridUnitType.Star)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(80, GridUnitType.Pixel)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(48, GridUnitType.Pixel)));
+        var grid = new Grid { ColumnSpacing = 12 };
         grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(64, GridUnitType.Pixel)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(76, GridUnitType.Pixel)));
+        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1.4, GridUnitType.Star)) { MinWidth = 150 });
+        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1.2, GridUnitType.Star)) { MinWidth = 130 });
+        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(96, GridUnitType.Pixel)));
+        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(64, GridUnitType.Pixel)));
+        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(96, GridUnitType.Pixel)));
+        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)) { MinWidth = 100 });
         return grid;
     }
 
@@ -848,11 +672,11 @@ public partial class NetworkView : UserControl
         AddCell(grid, 0, "节点ID", "table-header");
         AddCell(grid, 1, "主机名称", "table-header");
         AddCell(grid, 2, "虚拟地址", "table-header");
-        AddCell(grid, 3, "延迟", "table-header");
-        AddCell(grid, 4, "丢包率", "table-header");
+        AddCell(grid, 3, "延迟", "table-header-num");
+        AddCell(grid, 4, "丢包率", "table-header-num");
         AddCell(grid, 5, "隧道", "table-header");
-        AddCell(grid, 6, "上行", "table-header");
-        AddCell(grid, 7, "下行", "table-header");
+        AddCell(grid, 6, "上行", "table-header-num");
+        AddCell(grid, 7, "下行", "table-header-num");
         return BuildHeaderContainer(grid);
     }
 
@@ -865,7 +689,7 @@ public partial class NetworkView : UserControl
     private static Border BuildPeerRow(EasyTierNodeInfo node, uint myPeerId)
     {
         var grid = CreatePeerRowGrid();
-        AddCell(grid, 0, node.PeerId.ToString(), "table-cell-muted");
+        AddCell(grid, 0, node.PeerId.ToString(), "table-cell-mono");
         var hostname = string.IsNullOrWhiteSpace(node.Hostname) ? $"节点 {node.PeerId}" : node.Hostname!.Trim();
 
         // 本机节点在主机名后附加标注，方便与远端节点区分。
@@ -874,13 +698,13 @@ public partial class NetworkView : UserControl
             hostname += "（本机）";
         }
 
-        AddCell(grid, 1, hostname, "table-cell");
-        AddCell(grid, 2, node.VirtualIpv4 ?? "--", "table-cell-muted");
-        AddCell(grid, 3, node.PathLatencyMs > 0 ? $"{node.PathLatencyMs} ms" : "--", "table-cell-muted");
-        AddCell(grid, 4, FormatLossRate(node.LossRate), "table-cell-muted");
+        AddCell(grid, 1, hostname, "table-cell-strong");
+        AddCell(grid, 2, node.VirtualIpv4 ?? "--", "table-cell-mono");
+        AddCell(grid, 3, node.PathLatencyMs > 0 ? $"{node.PathLatencyMs} ms" : "--", "table-cell-num");
+        AddCell(grid, 4, FormatLossRate(node.LossRate), "table-cell-num");
         AddCell(grid, 5, string.IsNullOrWhiteSpace(node.TunnelType) ? "--" : node.TunnelType!.ToUpperInvariant(), "table-cell-muted");
-        AddCell(grid, 6, node.TxBytes > 0 ? FormatBytes(node.TxBytes) : "--", "table-cell-muted");
-        AddCell(grid, 7, node.RxBytes > 0 ? FormatBytes(node.RxBytes) : "--", "table-cell-muted");
+        AddCell(grid, 6, node.TxBytes > 0 ? FormatBytes(node.TxBytes) : "--", "table-cell-num");
+        AddCell(grid, 7, node.RxBytes > 0 ? FormatBytes(node.RxBytes) : "--", "table-cell-num");
         return BuildDataRowContainer(grid);
     }
 
@@ -895,8 +719,8 @@ public partial class NetworkView : UserControl
         AddCell(grid, 1, "主机名称", "table-header");
         AddCell(grid, 2, "虚拟地址", "table-header");
         AddCell(grid, 3, "下一跳", "table-header");
-        AddCell(grid, 4, "跳数", "table-header");
-        AddCell(grid, 5, "路径延迟", "table-header");
+        AddCell(grid, 4, "跳数", "table-header-num");
+        AddCell(grid, 5, "路径延迟", "table-header-num");
         AddCell(grid, 6, "版本", "table-header");
         return BuildHeaderContainer(grid);
     }
@@ -910,7 +734,7 @@ public partial class NetworkView : UserControl
     private static Border BuildRouteRow(EasyTierRouteInfo route, uint myPeerId)
     {
         var grid = CreateRouteRowGrid();
-        AddCell(grid, 0, route.PeerId.ToString(), "table-cell-muted");
+        AddCell(grid, 0, route.PeerId.ToString(), "table-cell-mono");
         var hostname = string.IsNullOrWhiteSpace(route.Hostname) ? $"节点 {route.PeerId}" : route.Hostname!.Trim();
 
         // 本机节点在主机名后附加标注，方便与远端节点区分。
@@ -919,14 +743,14 @@ public partial class NetworkView : UserControl
             hostname += "（本机）";
         }
 
-        AddCell(grid, 1, hostname, "table-cell");
-        AddCell(grid, 2, route.VirtualIpv4 ?? "--", "table-cell-muted");
+        AddCell(grid, 1, hostname, "table-cell-strong");
+        AddCell(grid, 2, route.VirtualIpv4 ?? "--", "table-cell-mono");
 
         // 下一跳等于目标节点本身时表示直连，否则显示中转节点编号。
         var nextHopText = route.NextHopPeerId == route.PeerId ? "直连" : $"节点 {route.NextHopPeerId}";
         AddCell(grid, 3, nextHopText, "table-cell-muted");
-        AddCell(grid, 4, route.Cost.ToString(), "table-cell-muted");
-        AddCell(grid, 5, route.PathLatencyMs > 0 ? $"{route.PathLatencyMs} ms" : "--", "table-cell-muted");
+        AddCell(grid, 4, route.Cost.ToString(), "table-cell-num");
+        AddCell(grid, 5, route.PathLatencyMs > 0 ? $"{route.PathLatencyMs} ms" : "--", "table-cell-num");
         AddCell(grid, 6, string.IsNullOrWhiteSpace(route.Version) ? "--" : route.Version!, "table-cell-muted");
         return BuildDataRowContainer(grid);
     }
@@ -965,7 +789,7 @@ public partial class NetworkView : UserControl
     /// <param name="grid">目标行网格，类型为 Grid，不可为空，必填。</param>
     /// <param name="column">单元格列序号，类型为 int，取值为从零开始的列号，必填。</param>
     /// <param name="text">单元格文本，类型为字符串，取值为任意文本，必填。</param>
-    /// <param name="styleClass">文本样式类名，类型为字符串，取值为 table-header、table-cell 或 table-cell-muted，必填。</param>
+    /// <param name="styleClass">文本样式类名，类型为字符串，取值为 table-header、table-header-num、table-cell-strong、table-cell-muted、table-cell-mono 或 table-cell-num，必填。</param>
     private static void AddCell(Grid grid, int column, string text, string styleClass)
     {
         var textBlock = new TextBlock { Classes = { styleClass }, Text = text };
@@ -993,32 +817,50 @@ public partial class NetworkView : UserControl
         _ => $"{bytes} B"
     };
 
+    /// <summary>
+    /// 构建详情头部启停按钮的图标加文字内容。
+    /// </summary>
+    /// <param name="isStopAction">是否为停止操作，类型为 bool；为真时显示停止图标和停止文字，必填。</param>
+    /// <returns>按钮内容控件，类型为 StackPanel。</returns>
+    private static StackPanel BuildStartButtonContent(bool isStopAction)
+    {
+        var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        content.Children.Add(new PathIcon
+        {
+            Width = 12,
+            Height = 12,
+            Data = Geometry.Parse(isStopAction ? "M6,6H18V18H6V6Z" : "M8,5V19L19,12L8,5Z")
+        });
+        content.Children.Add(new TextBlock { Text = isStopAction ? "停止网络" : "启动网络" });
+        return content;
+    }
+
     /// <summary>刷新详情页头部的标题、状态徽标和按钮状态。</summary>
     private void UpdateDetailHeader()
     {
         if (_selectedProfile is null)
         {
             DetailTitleText.Text = "未选择网络";
-            DetailInstanceText.Text = "实例：--";
-            DetailAddressText.Text = "虚拟地址：--";
+            DetailInstanceText.Text = "--";
+            DetailAddressText.Text = "--";
             ApplyStatusBadge(CoreProcessStatus.Stopped);
             return;
         }
 
         var profile = _selectedProfile;
         DetailTitleText.Text = profile.Id == 0 ? $"{profile.ProfileName}（未保存）" : profile.ProfileName;
-        DetailInstanceText.Text = $"实例：{profile.InstanceName}";
+        DetailInstanceText.Text = profile.InstanceName;
         var status = _runtimeManager?.GetStatus(profile.InstanceName) ?? CoreProcessStatus.Stopped;
         DetailAddressText.Text = status == CoreProcessStatus.Running && profile.DhcpEnabled
-            ? "虚拟地址：等待网络分配"
+            ? "等待网络分配"
             : status == CoreProcessStatus.Running && !string.IsNullOrWhiteSpace(profile.Ipv4)
-                ? $"虚拟地址：{profile.Ipv4.Trim()}"
-                : "虚拟地址：--";
+                ? profile.Ipv4.Trim()
+                : "--";
         ApplyStatusBadge(status);
 
         // 头部按钮随状态切换：运行或切换中显示停止并禁用删除，其余显示启动。
         var isStopAction = status is CoreProcessStatus.Running or CoreProcessStatus.Starting or CoreProcessStatus.Stopping;
-        StartNetworkButton.Content = isStopAction ? "停止网络" : "启动网络";
+        StartNetworkButton.Content = BuildStartButtonContent(isStopAction);
         DeleteNetworkButton.IsEnabled = !isStopAction;
     }
 
@@ -1028,7 +870,7 @@ public partial class NetworkView : UserControl
     /// <param name="status">运行状态，类型为 CoreProcessStatus，取值为枚举定义的状态，必填。</param>
     private void ApplyStatusBadge(CoreProcessStatus status)
     {
-        DetailStatusText.Text = GetStatusText(status);
+        DetailStatusText.Text = NetworkCardFactory.GetStatusText(status);
 
         // 先移除全部状态类，再按当前状态追加，避免多次切换后类名叠加。
         DetailStatusBadge.Classes.Remove("running");
@@ -1046,33 +888,6 @@ public partial class NetworkView : UserControl
             DetailStatusBadge.Classes.Add(variantClass);
         }
     }
-
-    /// <summary>
-    /// 获取运行状态的中文文本。
-    /// </summary>
-    /// <param name="status">运行状态，类型为 CoreProcessStatus，取值为枚举定义的状态，必填。</param>
-    /// <returns>状态文本，类型为字符串。</returns>
-    private static string GetStatusText(CoreProcessStatus status) => status switch
-    {
-        CoreProcessStatus.Running => "运行中",
-        CoreProcessStatus.Starting => "启动中",
-        CoreProcessStatus.Stopping => "停止中",
-        CoreProcessStatus.Failed => "异常",
-        _ => "已停止"
-    };
-
-    /// <summary>
-    /// 获取运行状态对应的显示颜色。
-    /// </summary>
-    /// <param name="status">运行状态，类型为 CoreProcessStatus，取值为枚举定义的状态，必填。</param>
-    /// <returns>状态颜色画刷，类型为 IBrush。</returns>
-    private static IBrush GetStatusBrush(CoreProcessStatus status) => status switch
-    {
-        CoreProcessStatus.Running => StatusRunningBrush,
-        CoreProcessStatus.Starting or CoreProcessStatus.Stopping => StatusTransitionBrush,
-        CoreProcessStatus.Failed => StatusFailedBrush,
-        _ => StatusStoppedBrush
-    };
 
     /// <summary>
     /// 将空白文本转换为可空字段。
