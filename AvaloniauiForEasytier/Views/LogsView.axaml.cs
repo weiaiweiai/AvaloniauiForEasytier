@@ -8,13 +8,14 @@ using AvaloniauiForEasytier.Services;
 using AvaloniauiForEasytier.Styles;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 
 namespace AvaloniauiForEasytier.Views;
 
 /// <summary>
-/// 显示所有 EasyTier 网络实例的实时运行输出，并提供级别筛选、文本筛选、暂停滚动和导出。
+/// 显示所有 EasyTier 网络实例的实时运行输出或历史日志，并提供级别筛选、文本筛选、暂停滚动和导出。
 /// </summary>
 public partial class LogsView : UserControl
 {
@@ -28,6 +29,10 @@ public partial class LogsView : UserControl
 
     private bool _isScrollPaused; // 标记是否暂停自动滚动到最新一行。
     private Border? _selectedRow; // 当前在事件详情中展示的日志行容器。
+    private bool _isHistoryMode; // 标记当前是否处于历史日志视图。
+
+    /// <summary>历史日志视图当前加载的记录，来自文本日志文件或关键日志表。</summary>
+    private readonly List<LogHistoryEntry> _historyEntries = new();
 
     /// <summary>初始化设计器使用的日志视图。</summary>
     public LogsView() { InitializeComponent(); }
@@ -45,6 +50,9 @@ public partial class LogsView : UserControl
         ExportLogsButton.Click += ExportLogsButton_Click;
         LogLevelComboBox.SelectionChanged += LogFilterChanged;
         LogFilterTextBox.TextChanged += LogFilterChanged;
+        LogSourceComboBox.SelectionChanged += LogSourceChanged;
+        HistorySourceComboBox.SelectionChanged += HistorySourceChanged;
+        ReloadHistoryButton.Click += ReloadHistoryButton_Click;
         _runtimeManager.OutputReceived += RuntimeManager_OutputReceived;
         _runtimeManager.StatusChanged += RuntimeManager_StatusChanged;
         UpdateCounters();
@@ -80,7 +88,16 @@ public partial class LogsView : UserControl
     /// <param name="e">路由事件参数，类型为 RoutedEventArgs，不可为空，必填。</param>
     private void ClearLogsButton_Click(object? sender, RoutedEventArgs e)
     {
-        _entries.Clear();
+        // 历史模式下清空的是已加载的历史记录，不影响实时缓冲区。
+        if (_isHistoryMode)
+        {
+            _historyEntries.Clear();
+        }
+        else
+        {
+            _entries.Clear();
+        }
+
         _selectedRow = null;
         LogOutputPanel.Children.Clear();
         ClearDetail();
@@ -121,10 +138,13 @@ public partial class LogsView : UserControl
             return;
         }
 
-        var visibleEntries = _entries.Where(IsEntryVisible).ToList();
+        // 历史模式下导出已加载历史记录的筛选结果，否则导出实时缓冲区中的筛选结果。
+        var exportLines = _isHistoryMode
+            ? _historyEntries.Where(IsHistoryEntryVisible).Select(FormatHistoryEntry).ToList()
+            : _entries.Where(IsEntryVisible).Select(entry => FormatEntry(entry.InstanceName, entry.Output)).ToList();
 
         // 没有符合筛选条件的日志时不创建空文件。
-        if (visibleEntries.Count == 0)
+        if (exportLines.Count == 0)
         {
             LogFilterSummaryText.Text = "没有可导出的日志";
             return;
@@ -146,15 +166,15 @@ public partial class LogsView : UserControl
             }
 
             var builder = new StringBuilder();
-            foreach (var entry in visibleEntries)
+            foreach (var line in exportLines)
             {
-                builder.AppendLine(FormatEntry(entry.InstanceName, entry.Output));
+                builder.AppendLine(line);
             }
 
             await using var stream = await file.OpenWriteAsync();
             await using var writer = new System.IO.StreamWriter(stream, new UTF8Encoding(false));
             await writer.WriteAsync(builder.ToString());
-            LogFilterSummaryText.Text = $"已导出 {visibleEntries.Count} 行日志";
+            LogFilterSummaryText.Text = $"已导出 {exportLines.Count} 行日志";
         }
         catch (Exception exception)
         {
@@ -183,10 +203,16 @@ public partial class LogsView : UserControl
         if (_entries.Count > MaxBufferedEntries)
         {
             _entries.RemoveAt(0);
-            if (LogOutputPanel.Children.Count > 0)
+            if (!_isHistoryMode && LogOutputPanel.Children.Count > 0)
             {
                 LogOutputPanel.Children.RemoveAt(0);
             }
+        }
+
+        // 历史模式下输出区显示历史记录，实时输出只进入缓冲区，切回实时视图时再重建日志行。
+        if (_isHistoryMode)
+        {
+            return;
         }
 
         if (IsEntryVisible((instanceName, eventArgs)))
@@ -198,14 +224,27 @@ public partial class LogsView : UserControl
         UpdateCounters();
     }
 
-    /// <summary>按当前筛选条件重建全部日志行。</summary>
+    /// <summary>按当前来源和筛选条件重建全部日志行。</summary>
     private void RebuildRows()
     {
         _selectedRow = null;
         LogOutputPanel.Children.Clear();
-        foreach (var entry in _entries.Where(IsEntryVisible))
+        ClearDetail();
+
+        // 历史模式下按已加载的历史记录重建，否则按实时缓冲区重建。
+        if (_isHistoryMode)
         {
-            LogOutputPanel.Children.Add(BuildRow(entry.InstanceName, entry.Output));
+            foreach (var entry in _historyEntries.Where(IsHistoryEntryVisible))
+            {
+                LogOutputPanel.Children.Add(BuildHistoryRow(entry));
+            }
+        }
+        else
+        {
+            foreach (var entry in _entries.Where(IsEntryVisible))
+            {
+                LogOutputPanel.Children.Add(BuildRow(entry.InstanceName, entry.Output));
+            }
         }
 
         UpdateCounters();
@@ -241,6 +280,202 @@ public partial class LogsView : UserControl
 
         return entry.InstanceName.Contains(keyword, StringComparison.OrdinalIgnoreCase)
             || (entry.Output.Message ?? string.Empty).Contains(keyword, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// 响应日志来源切换，进入或退出历史日志视图。
+    /// </summary>
+    /// <param name="sender">触发事件的来源下拉框，类型为对象，可为空，非必填。</param>
+    /// <param name="e">事件参数，类型为 EventArgs，不可为空，必填。</param>
+    private void LogSourceChanged(object? sender, EventArgs e)
+    {
+        // 下拉框第二项为历史日志；进入时先标记模式，再刷新来源列表并加载记录。
+        _isHistoryMode = LogSourceComboBox.SelectedIndex == 1;
+        HistoryToolBar.IsVisible = _isHistoryMode;
+        if (_isHistoryMode)
+        {
+            RefreshHistorySources();
+            LoadHistory();
+            return;
+        }
+
+        // 退出历史视图时丢弃已加载的历史记录，按实时缓冲区重建日志行。
+        _historyEntries.Clear();
+        RebuildRows();
+    }
+
+    /// <summary>
+    /// 刷新历史来源下拉框：首项为关键日志表，其余为按日期倒序排列的文本日志文件。
+    /// </summary>
+    private void RefreshHistorySources()
+    {
+        var previousPath = (HistorySourceComboBox.SelectedItem as ComboBoxItem)?.Tag as string;
+
+        // 刷新期间暂时解除来源事件，避免选中项变化触发多余的加载。
+        HistorySourceComboBox.SelectionChanged -= HistorySourceChanged;
+        HistorySourceComboBox.Items.Clear();
+        HistorySourceComboBox.Items.Add(new ComboBoxItem { Content = "关键日志（数据库）" });
+        foreach (var path in LogHistoryService.ListTextLogFiles())
+        {
+            HistorySourceComboBox.Items.Add(new ComboBoxItem { Content = Path.GetFileName(path), Tag = path });
+        }
+
+        // 优先恢复之前选择的文件；没有历史选择时默认选中最新的文本日志文件，没有文件时选中关键日志表。
+        var selectedIndex = 0;
+        for (var index = 1; index < HistorySourceComboBox.Items.Count; index++)
+        {
+            var itemPath = (HistorySourceComboBox.Items[index] as ComboBoxItem)?.Tag as string;
+            if (itemPath == previousPath || (previousPath is null && index == 1))
+            {
+                selectedIndex = index;
+                break;
+            }
+        }
+
+        HistorySourceComboBox.SelectedIndex = selectedIndex;
+        HistorySourceComboBox.SelectionChanged += HistorySourceChanged;
+    }
+
+    /// <summary>
+    /// 响应历史来源变化并加载对应的记录。
+    /// </summary>
+    /// <param name="sender">触发事件的来源下拉框，类型为对象，可为空，非必填。</param>
+    /// <param name="e">事件参数，类型为 EventArgs，不可为空，必填。</param>
+    private void HistorySourceChanged(object? sender, EventArgs e)
+    {
+        // 只在历史模式下响应，避免退出历史视图后的选中变化触发多余加载。
+        if (_isHistoryMode)
+        {
+            LoadHistory();
+        }
+    }
+
+    /// <summary>
+    /// 响应刷新列表按钮，重新读取来源列表并加载当前选择的记录。
+    /// </summary>
+    /// <param name="sender">触发事件的刷新按钮，类型为对象，可为空，非必填。</param>
+    /// <param name="e">路由事件参数，类型为 RoutedEventArgs，不可为空，必填。</param>
+    private void ReloadHistoryButton_Click(object? sender, RoutedEventArgs e)
+    {
+        RefreshHistorySources();
+        LoadHistory();
+    }
+
+    /// <summary>
+    /// 按历史来源下拉框的当前选择加载记录并重建日志行。
+    /// </summary>
+    private void LoadHistory()
+    {
+        _historyEntries.Clear();
+        var selectedItem = HistorySourceComboBox.SelectedItem as ComboBoxItem;
+
+        // 没有标签的条目对应关键日志表，带路径标签的条目对应文本日志文件。
+        var path = selectedItem?.Tag as string;
+        try
+        {
+            _historyEntries.AddRange(path is not null
+                ? LogHistoryService.ReadTextLog(path, LogHistoryService.MaxEntriesPerSource)
+                : LogHistoryService.ReadCriticalLogs(LogHistoryService.MaxEntriesPerSource));
+            HistoryStatusText.Text = $"已加载 {_historyEntries.Count} 条（单个来源最多保留 {LogHistoryService.MaxEntriesPerSource} 条最新记录）";
+        }
+        catch (Exception exception)
+        {
+            HistoryStatusText.Text = "加载历史日志失败，请查看应用日志";
+            ApplicationLogging.GetLogger(nameof(LogsView)).Error(exception, "加载历史日志失败：{0}", selectedItem?.Content);
+        }
+
+        RebuildRows();
+    }
+
+    /// <summary>
+    /// 判断一条历史记录是否符合当前级别和文本筛选条件。
+    /// </summary>
+    /// <param name="entry">历史记录，类型为 LogHistoryEntry，不可为空，必填。</param>
+    /// <returns>是否显示该记录，类型为 bool。</returns>
+    private bool IsHistoryEntryVisible(LogHistoryEntry entry)
+    {
+        // 级别筛选沿用实时视图的映射：信息、系统、错误分别对应三种输出类型。
+        var levelMatched = LogLevelComboBox.SelectedIndex switch
+        {
+            1 => entry.Kind == CoreOutputKind.StandardOutput,
+            2 => entry.Kind == CoreOutputKind.System,
+            3 => entry.Kind == CoreOutputKind.StandardError,
+            _ => true
+        };
+        if (!levelMatched)
+        {
+            return false;
+        }
+
+        // 文本筛选按来源和正文做忽略大小写包含匹配。
+        var keyword = LogFilterTextBox.Text?.Trim();
+        if (string.IsNullOrEmpty(keyword))
+        {
+            return true;
+        }
+
+        return entry.Source.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+            || entry.Message.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// 构建一行可选中的历史记录行。
+    /// </summary>
+    /// <param name="entry">历史记录，类型为 LogHistoryEntry，不可为空，必填。</param>
+    /// <returns>日志行控件，类型为 Border。</returns>
+    private Border BuildHistoryRow(LogHistoryEntry entry)
+    {
+        // 行内只显示正文第一行，完整的异常堆栈在事件详情中查看。
+        var row = new Border
+        {
+            Classes = { "log-row" },
+            Tag = entry,
+            Child = new TextBlock
+            {
+                Classes = { "mono" },
+                FontSize = 12,
+                Foreground = GetOutputBrush(entry.Kind),
+                Text = FormatHistoryEntry(entry)
+            }
+        };
+        row.PointerPressed += HistoryRow_PointerPressed;
+        return row;
+    }
+
+    /// <summary>
+    /// 响应历史记录行点击并在事件详情中展示完整内容。
+    /// </summary>
+    /// <param name="sender">触发事件的日志行容器，类型为对象，可为空，非必填。</param>
+    /// <param name="e">指针按下事件参数，类型为 PointerPressedEventArgs，不可为空，必填。</param>
+    private void HistoryRow_PointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        // 只响应鼠标左键，避免右键或中键误改事件详情。
+        if (sender is not Border { Tag: LogHistoryEntry entry } row
+            || !e.GetCurrentPoint(null).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        // 切换选中行时移除上一行的高亮状态。
+        _selectedRow?.Classes.Remove("selected");
+        row.Classes.Add("selected");
+        _selectedRow = row;
+
+        DetailMessageText.Text = string.IsNullOrWhiteSpace(entry.Message) ? "（空行）" : entry.Message;
+        DetailLevelText.Text = entry.Level;
+        DetailTimeText.Text = entry.Time.LocalDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff");
+        DetailSourceText.Text = entry.Source;
+    }
+
+    /// <summary>
+    /// 把一条历史记录格式化为单行文本，只取正文第一行。
+    /// </summary>
+    /// <param name="entry">历史记录，类型为 LogHistoryEntry，不可为空，必填。</param>
+    /// <returns>格式化后的日志文本，类型为字符串。</returns>
+    private static string FormatHistoryEntry(LogHistoryEntry entry)
+    {
+        var firstLine = entry.Message.Split('\n')[0].TrimEnd('\r');
+        return $"[{entry.Time.LocalDateTime:HH:mm:ss.fff}] {entry.Level,-6} [{entry.Source}] {firstLine}";
     }
 
     /// <summary>
@@ -305,15 +540,16 @@ public partial class LogsView : UserControl
     /// <summary>刷新底部的级别计数和筛选提示。</summary>
     private void UpdateCounters()
     {
-        var infoCount = _entries.Count(entry => entry.Output.Kind == CoreOutputKind.StandardOutput);
-        var systemCount = _entries.Count(entry => entry.Output.Kind == CoreOutputKind.System);
-        var errorCount = _entries.Count(entry => entry.Output.Kind == CoreOutputKind.StandardError);
-        LogCountsText.Text = $"信息 {infoCount}   系统 {systemCount}   错误 {errorCount}";
+        // 历史模式下按已加载的历史记录统计，否则按实时缓冲区统计。
+        var kinds = _isHistoryMode
+            ? _historyEntries.Select(entry => entry.Kind).ToList()
+            : _entries.Select(entry => entry.Output.Kind).ToList();
+        LogCountsText.Text = $"信息 {kinds.Count(kind => kind == CoreOutputKind.StandardOutput)}   系统 {kinds.Count(kind => kind == CoreOutputKind.System)}   错误 {kinds.Count(kind => kind == CoreOutputKind.StandardError)}";
 
         // 存在筛选条件时提示当前显示条数与总条数的关系。
         var isFiltered = LogLevelComboBox.SelectedIndex > 0 || !string.IsNullOrWhiteSpace(LogFilterTextBox.Text);
         LogFilterSummaryText.Text = isFiltered
-            ? $"筛选后显示 {LogOutputPanel.Children.Count} / {_entries.Count} 行"
+            ? $"筛选后显示 {LogOutputPanel.Children.Count} / {kinds.Count} 行"
             : string.Empty;
     }
 

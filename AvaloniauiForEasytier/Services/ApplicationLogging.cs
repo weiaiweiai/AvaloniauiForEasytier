@@ -53,6 +53,11 @@ public static class ApplicationLogging
     }
 
     /// <summary>
+    /// 获取应用文本日志目录。
+    /// </summary>
+    public static string LogDirectory => Path.Combine(GetApplicationDataDirectory(), "logs");
+
+    /// <summary>
     /// 获取已经初始化的应用通用数据库连接。
     /// </summary>
     /// <returns>FreeSql 数据库连接，类型为 IFreeSql。</returns>
@@ -78,7 +83,7 @@ public static class ApplicationLogging
             }
 
             var dataDirectory = GetApplicationDataDirectory();
-            var logDirectory = Path.Combine(dataDirectory, "logs");
+            var logDirectory = LogDirectory;
             Directory.CreateDirectory(logDirectory);
 
             var configuration = new LoggingConfiguration();

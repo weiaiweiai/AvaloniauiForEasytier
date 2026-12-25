@@ -22,7 +22,7 @@
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
             <StackPanel Spacing="4" VerticalAlignment="Center">
                 <TextBlock Classes="page-title" Text="系统日志" />
-                <TextBlock Classes="page-caption" Text="查看全部网络实例的实时输出" />
+                <TextBlock Classes="page-caption" Text="查看全部网络实例的实时输出与历史日志" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <Button x:Name="PauseScrollButton" Classes="outline" MinWidth="96" Content="暂停滚动" />
@@ -32,27 +32,42 @@
         </Grid>
 
         <Border Grid.Row="2" Classes="panel">
-            <Grid RowDefinitions="Auto,*,Auto">
+            <Grid RowDefinitions="Auto,Auto,*,Auto">
                 <!-- 输出窗口工具条：运行状态、级别筛选和文本筛选 -->
                 <Border Grid.Row="0" Classes="panel-header">
-                    <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+                    <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto">
                         <TextBlock Classes="section-title" VerticalAlignment="Center" Text="输出窗口" />
                         <Border Grid.Column="1" Classes="status-divider" Height="16" />
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
                             <Ellipse x:Name="LogServiceStatusIndicator" Width="7" Height="7" VerticalAlignment="Center" Fill="{DynamicResource AppPlaceholderBrush}" />
                             <TextBlock x:Name="LogServiceStatusText" Classes="status-text" Text="网络未运行" />
                         </StackPanel>
-                        <ComboBox x:Name="LogLevelComboBox" Grid.Column="4" Classes="form" Width="144" Margin="0,0,10,0" VerticalAlignment="Center" SelectedIndex="0">
+                        <ComboBox x:Name="LogSourceComboBox" Grid.Column="4" Classes="form" Width="120" Margin="0,0,10,0" VerticalAlignment="Center" SelectedIndex="0">
+                            <ComboBoxItem Content="实时输出" />
+                            <ComboBoxItem Content="历史日志" />
+                        </ComboBox>
+                        <ComboBox x:Name="LogLevelComboBox" Grid.Column="5" Classes="form" Width="144" Margin="0,0,10,0" VerticalAlignment="Center" SelectedIndex="0">
                             <ComboBoxItem Content="全部级别" />
                             <ComboBoxItem Content="信息" />
                             <ComboBoxItem Content="系统" />
                             <ComboBoxItem Content="错误" />
                         </ComboBox>
-                        <TextBox x:Name="LogFilterTextBox" Grid.Column="5" Classes="form" Width="210" VerticalAlignment="Center" PlaceholderText="筛选文本" />
+                        <TextBox x:Name="LogFilterTextBox" Grid.Column="6" Classes="form" Width="210" VerticalAlignment="Center" PlaceholderText="筛选文本" />
                     </Grid>
                 </Border>
 
-                <Grid Grid.Row="1" ColumnDefinitions="*,Auto,300">
+                <!-- 历史日志工具条：仅在历史日志视图下显示，用于选择文本日志文件或关键日志表并加载 -->
+                <Border x:Name="HistoryToolBar" Grid.Row="1" Classes="panel-header" IsVisible="False">
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+                        <TextBlock Classes="section-title" VerticalAlignment="Center" Text="历史来源" />
+                        <Border Grid.Column="1" Classes="status-divider" Height="16" />
+                        <ComboBox x:Name="HistorySourceComboBox" Grid.Column="2" Classes="form" Margin="10,0" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                        <TextBlock x:Name="HistoryStatusText" Grid.Column="3" Classes="hint" Margin="10,0" VerticalAlignment="Center" Text="" />
+                        <Button x:Name="ReloadHistoryButton" Grid.Column="4" Classes="outline" Content="刷新列表" />
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="2" ColumnDefinitions="*,Auto,300">
                     <!-- 输出区使用深色控制台底色，等宽文字按级别着色 -->
                     <Border Grid.Column="0" Background="{DynamicResource AppConsoleBrush}">
                         <ScrollViewer x:Name="LogScrollViewer" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
@@ -88,7 +103,7 @@
                 </Grid>
 
                 <!-- 底部统计条：级别计数与滚动状态 -->
-                <Border Grid.Row="2" Padding="20,0" MinHeight="38" Background="{DynamicResource AppPanelBrush}" BorderBrush="{DynamicResource AppOutlineSubtleBrush}" BorderThickness="0,1,0,0" CornerRadius="0,0,5,5">
+                <Border Grid.Row="3" Padding="20,0" MinHeight="38" Background="{DynamicResource AppPanelBrush}" BorderBrush="{DynamicResource AppOutlineSubtleBrush}" BorderThickness="0,1,0,0" CornerRadius="0,0,5,5">
                     <Grid ColumnDefinitions="Auto,*,Auto">
                         <TextBlock x:Name="LogCountsText" Classes="status-text" Text="信息 0   系统 0   错误 0" />
                         <TextBlock x:Name="LogFilterSummaryText" Grid.Column="1" Classes="status-text" HorizontalAlignment="Center" Text="" />
