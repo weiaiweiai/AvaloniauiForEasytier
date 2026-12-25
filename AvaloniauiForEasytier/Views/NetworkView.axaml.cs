@@ -256,6 +256,18 @@ public partial class NetworkView : UserControl
         }
         profile.Hostname = EmptyToNull(HostnameTextBox.Text);
         profile.PeerUris = CollectSelectedPeerAddresses(); // 按勾选列表收集信令服务器地址。
+
+        // 逐行校验勾选的信令服务器地址，格式错误时提示原因并阻止保存。
+        foreach (var peerAddress in ParseStoredPeerLines(profile.PeerUris))
+        {
+            var addressError = PeerAddressValidator.Validate(peerAddress);
+            if (addressError is not null)
+            {
+                ProfileStatusText.Text = $"信令服务器地址“{peerAddress}”格式不正确：{addressError}";
+                return;
+            }
+        }
+
         profile.AutoStart = AutoStartToggle.IsChecked == true;
         if (_repository.IsInstanceNameUsed(profile.InstanceName, profile.Id)) { ProfileStatusText.Text = "实例名称已被其他网络使用"; return; }
         _repository.Save(profile);

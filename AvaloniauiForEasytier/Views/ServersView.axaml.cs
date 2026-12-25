@@ -242,6 +242,15 @@ public partial class ServersView : UserControl
             return;
         }
 
+        // 地址必须是 EasyTier 支持的协议、主机和端口格式，格式错误时提示原因且不落库。
+        var addressError = PeerAddressValidator.Validate(address);
+        if (addressError is not null)
+        {
+            ServerEditorStatusText.Text = addressError;
+            ServerAddressTextBox.Focus();
+            return;
+        }
+
         _editingEndpoint.Name = name;
         _editingEndpoint.Address = address;
         _repository.Save(_editingEndpoint);
