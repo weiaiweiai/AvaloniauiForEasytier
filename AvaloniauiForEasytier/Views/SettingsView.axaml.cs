@@ -67,7 +67,7 @@ public partial class SettingsView : UserControl
         PendingFeatureText.IsVisible = categoryKey != "notification";
         PendingFeatureText.Text = categoryKey == "appearance"
             ? "主题和界面密度目前仅保存设置值，动态切换尚未接入。"
-            : "开机启动、托盘驻留和更新检查目前仅保存设置值，实际行为尚未接入。";
+            : "托盘驻留和更新检查目前仅保存设置值，实际行为尚未接入。";
 
         foreach (var button in GetCategoryButtons())
         {
@@ -111,7 +111,11 @@ public partial class SettingsView : UserControl
             return;
         }
 
-        LaunchAtLoginToggle.IsChecked = _settings.LaunchAtLogin;
+        // 开机启动以系统启动项的实际状态为准回填开关，避免数据库值与系统状态不一致；当前平台不支持时禁用开关。
+        var launchAtLoginSupported = LaunchAtLoginService.IsSupported;
+        LaunchAtLoginToggle.IsEnabled = launchAtLoginSupported;
+        LaunchAtLoginHintText.Text = launchAtLoginSupported ? "登录系统后自动启动控制台" : "当前系统不支持开机启动";
+        LaunchAtLoginToggle.IsChecked = launchAtLoginSupported ? LaunchAtLoginService.IsEnabled() : _settings.LaunchAtLogin;
         MinimizeToTrayToggle.IsChecked = _settings.MinimizeToTray;
         CheckUpdatesToggle.IsChecked = _settings.CheckForUpdates;
         ThemeModeComboBox.SelectedIndex = GetThemeIndex(_settings.ThemeMode);
@@ -133,7 +137,23 @@ public partial class SettingsView : UserControl
         // 读取失败或首次写入前没有内存副本时，先向仓储索取全局设置行。
         var settings = _settings ?? _repository.GetOrCreate();
 
-        settings.LaunchAtLogin = LaunchAtLoginToggle.IsChecked == true;
+        // 开机启动需要写入系统启动项，先应用系统变更再落库；失败时保留系统当前状态并提示，不阻断其他设置保存。
+        var launchAtLoginEnabled = LaunchAtLoginToggle.IsChecked == true;
+        var launchAtLoginFailure = (string?)null;
+        if (LaunchAtLoginService.IsSupported && launchAtLoginEnabled != LaunchAtLoginService.IsEnabled())
+        {
+            try
+            {
+                LaunchAtLoginService.SetEnabled(launchAtLoginEnabled);
+            }
+            catch (Exception exception)
+            {
+                launchAtLoginFailure = exception.Message;
+                ApplicationLogging.GetLogger(nameof(SettingsView)).Error(exception, "设置开机启动失败");
+            }
+        }
+
+        settings.LaunchAtLogin = launchAtLoginFailure is null ? launchAtLoginEnabled : LaunchAtLoginService.IsEnabled();
         settings.MinimizeToTray = MinimizeToTrayToggle.IsChecked == true;
         settings.CheckForUpdates = CheckUpdatesToggle.IsChecked == true;
         settings.ThemeMode = GetThemeValue(ThemeModeComboBox.SelectedIndex);
@@ -144,7 +164,16 @@ public partial class SettingsView : UserControl
         try
         {
             _settings = _repository.Save(settings);
-            SettingsStatusText.Text = $"设置已保存，时间 {DateTime.Now:HH:mm:ss}";
+            if (launchAtLoginFailure is null)
+            {
+                SettingsStatusText.Text = $"设置已保存，时间 {DateTime.Now:HH:mm:ss}";
+            }
+            else
+            {
+                // 系统启动项写入失败时把开关恢复为系统实际状态，并说明原因。
+                LaunchAtLoginToggle.IsChecked = settings.LaunchAtLogin;
+                SettingsStatusText.Text = $"设置已保存，但开机启动未能应用：{launchAtLoginFailure}";
+            }
         }
         catch (Exception exception)
         {

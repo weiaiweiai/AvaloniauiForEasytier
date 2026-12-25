@@ -65,7 +65,7 @@
                                     <Grid ColumnDefinitions="*,Auto" MinHeight="66">
                                         <StackPanel Spacing="3" VerticalAlignment="Center">
                                             <TextBlock Classes="table-cell-strong" Text="开机启动" />
-                                            <TextBlock Classes="hint" Text="登录系统后自动启动控制台" />
+                                            <TextBlock x:Name="LaunchAtLoginHintText" Classes="hint" Text="登录系统后自动启动控制台" />
                                         </StackPanel>
                                         <ToggleButton x:Name="LaunchAtLoginToggle" Grid.Column="1" Classes="switch" VerticalAlignment="Center" />
                                     </Grid>
@@ -148,7 +148,7 @@
                             </Border>
                         </StackPanel>
 
-                        <TextBlock x:Name="PendingFeatureText" Classes="hint" TextWrapping="Wrap" Text="开机启动、托盘驻留、更新检查、动态主题和系统通知目前仅保存设置值，实际行为尚未接入。" />
+                        <TextBlock x:Name="PendingFeatureText" Classes="hint" TextWrapping="Wrap" Text="托盘驻留、更新检查、动态主题和系统通知目前仅保存设置值，实际行为尚未接入。" />
                     </StackPanel>
                 </Border>
             </Grid>
