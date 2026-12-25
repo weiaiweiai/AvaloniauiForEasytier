@@ -16,6 +16,7 @@ public sealed class NetworkRuntimeManager : IAsyncDisposable
     private readonly SemaphoreSlim _operationGate = new(1, 1);
     private readonly Dictionary<string, EasyTierFfiRuntime> _runtimes = new(StringComparer.Ordinal);
     private bool _isDisposed; // 标记多实例管理器是否已经释放。
+    private bool _isDisposing; // 标记多实例管理器是否正在执行释放流程。
 
     /// <summary>某个网络实例的运行状态发生变化时触发。</summary>
     public event Action<string, CoreStatusChangedEventArgs>? StatusChanged;
@@ -68,7 +69,8 @@ public sealed class NetworkRuntimeManager : IAsyncDisposable
                 return true;
             }
 
-            // 失败或已停止的旧运行时不再复用，确保重新启动使用最新配置。
+            // 失败或已停止的旧运行时不再复用，确保重新启动使用最新配置；
+            // 旧运行时若仍持有活动实例（例如上次停止失败），释放时会先删除该实例，避免同名实例冲突。
             if (previousRuntime is not null)
             {
                 await previousRuntime.DisposeAsync().ConfigureAwait(false);
@@ -152,16 +154,34 @@ public sealed class NetworkRuntimeManager : IAsyncDisposable
     /// <returns>异步停止任务，类型为 Task。</returns>
     public async Task StopAllAsync(CancellationToken cancellationToken = default)
     {
-        string[] instanceNames;
+        ThrowIfDisposed();
+        await _operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await StopAllCoreAsync().ConfigureAwait(false);
+        }
+        finally
+        {
+            _operationGate.Release();
+        }
+    }
+
+    /// <summary>
+    /// 在已经持有操作门的前提下停止当前应用管理的全部网络实例。
+    /// </summary>
+    /// <returns>异步停止任务，类型为 Task。</returns>
+    private async Task StopAllCoreAsync()
+    {
+        EasyTierFfiRuntime[] runtimes;
         lock (_syncRoot)
         {
-            instanceNames = _runtimes.Keys.ToArray();
+            runtimes = _runtimes.Values.ToArray();
         }
 
-        foreach (var instanceName in instanceNames)
+        // 逐个停止，单个实例停止失败不阻断其他实例的停止。
+        foreach (var runtime in runtimes)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            await StopAsync(instanceName, cancellationToken).ConfigureAwait(false);
+            await runtime.StopAsync().ConfigureAwait(false);
         }
     }
 
@@ -217,31 +237,55 @@ public sealed class NetworkRuntimeManager : IAsyncDisposable
         bool shouldDispose; // 标记本次调用是否需要执行释放流程。
         lock (_syncRoot)
         {
-            shouldDispose = !_isDisposed;
+            // 正在释放或已经释放时直接返回，避免并发释放重复停止实例和重复释放信号量。
+            shouldDispose = !_isDisposed && !_isDisposing;
+            if (shouldDispose)
+            {
+                _isDisposing = true;
+            }
         }
 
-        // 重复释放时直接返回，避免访问已经释放的信号量。
         if (!shouldDispose)
         {
             return;
         }
 
-        await StopAllAsync().ConfigureAwait(false);
-
-        EasyTierFfiRuntime[] runtimes;
-        lock (_syncRoot)
+        try
         {
-            _isDisposed = true;
-            runtimes = _runtimes.Values.ToArray();
-            _runtimes.Clear();
-        }
+            // 持有操作门完成停止和释放，避免与进行中的启停操作交错。
+            await _operationGate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                await StopAllCoreAsync().ConfigureAwait(false);
 
-        foreach (var runtime in runtimes)
+                EasyTierFfiRuntime[] runtimes;
+                lock (_syncRoot)
+                {
+                    runtimes = _runtimes.Values.ToArray();
+                    _runtimes.Clear();
+                }
+
+                // 释放每个运行时；运行时若仍持有活动实例会在释放时自行删除该实例。
+                foreach (var runtime in runtimes)
+                {
+                    await runtime.DisposeAsync().ConfigureAwait(false);
+                }
+            }
+            finally
+            {
+                _operationGate.Release();
+            }
+        }
+        finally
         {
-            await runtime.DisposeAsync().ConfigureAwait(false);
-        }
+            lock (_syncRoot)
+            {
+                _isDisposed = true;
+                _isDisposing = false;
+            }
 
-        _operationGate.Dispose();
+            _operationGate.Dispose();
+        }
     }
 
     /// <summary>
@@ -251,8 +295,8 @@ public sealed class NetworkRuntimeManager : IAsyncDisposable
     {
         lock (_syncRoot)
         {
-            // 释放后禁止再次调用 FFI 或同步资源。
-            if (_isDisposed)
+            // 正在释放或已经释放后禁止再次启停网络，避免与停止全部实例的流程交错。
+            if (_isDisposed || _isDisposing)
             {
                 throw new ObjectDisposedException(nameof(NetworkRuntimeManager));
             }

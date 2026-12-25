@@ -81,6 +81,12 @@ public sealed class EasyTierFfiRuntime : IEasyTierRuntime
         await _operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            // 等待操作门期间运行时可能已被释放，释放后不再调用 FFI。
+            if (IsDisposed)
+            {
+                return false;
+            }
+
             if (IsRunning)
             {
                 Logger.Debug("EasyTier FFI 已经处于运行状态，跳过重复启动");
@@ -89,6 +95,22 @@ public sealed class EasyTierFfiRuntime : IEasyTierRuntime
 
             SetStatus(CoreProcessStatus.Starting, "正在启动 EasyTier FFI 实例");
             cancellationToken.ThrowIfCancellationRequested();
+
+            // 上一次停止失败会留下仍在运行的活动实例；FFI 要求实例名唯一，必须先删除遗留实例才能重新启动。
+            var leftoverInstanceName = GetActiveInstanceName();
+            if (leftoverInstanceName is not null)
+            {
+                var leftoverResult = await Task.Run(() => DeleteInstance(leftoverInstanceName), cancellationToken).ConfigureAwait(false);
+                if (!leftoverResult.Success)
+                {
+                    return FailStart($"清理遗留的 EasyTier 实例失败：{leftoverResult.ErrorMessage}");
+                }
+
+                lock (_syncRoot)
+                {
+                    _activeInstanceName = null;
+                }
+            }
 
             string config;
             string instanceName;
@@ -126,7 +148,7 @@ public sealed class EasyTierFfiRuntime : IEasyTierRuntime
         }
         catch (OperationCanceledException)
         {
-            SetStatus(CoreProcessStatus.Stopped, "启动操作已取消");
+            RestoreStatusAfterCancellation("启动操作已取消", "启动操作已取消，遗留实例仍在运行");
             Logger.Warn("EasyTier FFI 启动操作已取消");
             throw;
         }
@@ -151,45 +173,17 @@ public sealed class EasyTierFfiRuntime : IEasyTierRuntime
         await _operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            if (!IsRunning)
+            // 等待操作门期间运行时可能已被释放，释放后不再调用 FFI。
+            if (IsDisposed)
             {
-                SetStatus(CoreProcessStatus.Stopped, "EasyTier FFI 未运行");
-                Logger.Debug("EasyTier FFI 未运行，跳过停止操作");
                 return;
             }
 
-            SetStatus(CoreProcessStatus.Stopping, "正在停止 EasyTier FFI 实例");
-            var instanceName = GetActiveInstanceName();
-            if (instanceName is null)
-            {
-                const string message = "未找到正在运行的 EasyTier 实例名称。";
-                SetStatus(CoreProcessStatus.Failed, message);
-                PublishOutput(CoreOutputKind.StandardError, message);
-                Logger.Error(message);
-                return;
-            }
-
-            var result = await Task.Run(() => DeleteInstance(instanceName), cancellationToken).ConfigureAwait(false);
-            if (!result.Success)
-            {
-                var message = result.ErrorMessage;
-                SetStatus(CoreProcessStatus.Failed, message);
-                PublishOutput(CoreOutputKind.StandardError, message);
-                Logger.Error(message);
-                return;
-            }
-
-            lock (_syncRoot)
-            {
-                _activeInstanceName = null;
-            }
-
-            SetStatus(CoreProcessStatus.Stopped, "EasyTier FFI 实例已停止");
-            PublishOutput(CoreOutputKind.System, $"已停止 EasyTier FFI 实例：{instanceName}");
-            Logger.Info("EasyTier FFI 实例已停止：{0}", instanceName);
+            await StopCoreAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
+            RestoreStatusAfterCancellation("停止操作已取消", "停止操作已取消，实例仍在运行");
             Logger.Warn("EasyTier FFI 停止操作已取消");
             throw;
         }
@@ -207,23 +201,76 @@ public sealed class EasyTierFfiRuntime : IEasyTierRuntime
         }
     }
 
+    /// <summary>
+    /// 在已经持有操作门的前提下删除活动实例；没有活动实例时直接同步为已停止。
+    /// </summary>
+    /// <param name="cancellationToken">取消停止等待的令牌，类型为 CancellationToken，取值为可取消或不可取消令牌，非必填。</param>
+    /// <returns>异步停止任务，类型为 Task。</returns>
+    private async Task StopCoreAsync(CancellationToken cancellationToken)
+    {
+        // 以是否存在活动实例作为停止依据：停止失败后状态为异常但实例仍在运行，必须允许再次停止。
+        var instanceName = GetActiveInstanceName();
+        if (instanceName is null)
+        {
+            SetStatus(CoreProcessStatus.Stopped, "EasyTier FFI 未运行");
+            Logger.Debug("EasyTier FFI 没有活动实例，跳过停止操作");
+            return;
+        }
+
+        SetStatus(CoreProcessStatus.Stopping, "正在停止 EasyTier FFI 实例");
+        var result = await Task.Run(() => DeleteInstance(instanceName), cancellationToken).ConfigureAwait(false);
+        if (!result.Success)
+        {
+            // 删除失败时保留活动实例名，状态显示为异常的同时仍可再次尝试停止。
+            var message = $"停止 EasyTier FFI 实例失败：{result.ErrorMessage}";
+            SetStatus(CoreProcessStatus.Failed, message);
+            PublishOutput(CoreOutputKind.StandardError, message);
+            Logger.Error(message);
+            return;
+        }
+
+        lock (_syncRoot)
+        {
+            _activeInstanceName = null;
+        }
+
+        SetStatus(CoreProcessStatus.Stopped, "EasyTier FFI 实例已停止");
+        PublishOutput(CoreOutputKind.System, $"已停止 EasyTier FFI 实例：{instanceName}");
+        Logger.Info("EasyTier FFI 实例已停止：{0}", instanceName);
+    }
+
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
-        bool shouldStop; // 标记释放前是否存在运行中的 FFI 实例。
+        bool shouldDispose; // 标记本次调用是否需要执行释放流程。
         lock (_syncRoot)
         {
-            shouldStop = !_isDisposed && _status == CoreProcessStatus.Running;
+            shouldDispose = !_isDisposed;
         }
 
-        if (shouldStop)
+        // 重复释放时直接返回，避免访问已经释放的信号量。
+        if (!shouldDispose)
         {
-            await StopAsync().ConfigureAwait(false);
+            return;
         }
 
-        lock (_syncRoot)
+        // 先等待进行中的启动或停止完成，再按活动实例决定是否删除，避免释放时遗漏仍在运行的实例。
+        await _operationGate.WaitAsync().ConfigureAwait(false);
+        try
         {
-            _isDisposed = true;
+            if (GetActiveInstanceName() is not null)
+            {
+                await StopCoreAsync(CancellationToken.None).ConfigureAwait(false);
+            }
+
+            lock (_syncRoot)
+            {
+                _isDisposed = true;
+            }
+        }
+        finally
+        {
+            _operationGate.Release();
         }
 
         _operationGate.Dispose();
@@ -429,6 +476,36 @@ public sealed class EasyTierFfiRuntime : IEasyTierRuntime
     private void PublishOutput(CoreOutputKind kind, string message)
     {
         OutputReceived?.Invoke(this, new CoreOutputEventArgs(kind, message));
+    }
+
+    /// <summary>
+    /// 启动或停止被取消后，按活动实例是否存在恢复状态，避免停留在启动中或停止中。
+    /// </summary>
+    /// <param name="stoppedMessage">没有活动实例时使用的状态说明，类型为字符串，取值为非空文本，必填。</param>
+    /// <param name="runningMessage">仍有活动实例时使用的状态说明，类型为字符串，取值为非空文本，必填。</param>
+    private void RestoreStatusAfterCancellation(string stoppedMessage, string runningMessage)
+    {
+        // 仍有活动实例说明实例没有被删除，恢复为运行中；否则恢复为已停止。
+        if (GetActiveInstanceName() is not null)
+        {
+            SetStatus(CoreProcessStatus.Running, runningMessage);
+        }
+        else
+        {
+            SetStatus(CoreProcessStatus.Stopped, stoppedMessage);
+        }
+    }
+
+    /// <summary>获取运行时是否已经释放。</summary>
+    private bool IsDisposed
+    {
+        get
+        {
+            lock (_syncRoot)
+            {
+                return _isDisposed;
+            }
+        }
     }
 
     /// <summary>
