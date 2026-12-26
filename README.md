@@ -26,7 +26,7 @@ EasyTier 虚拟网络的跨平台桌面控制台，面向 Windows x64 与 Linux 
 | SukiUI | 7.0.1 | 窗口、主题与视觉组件 |
 | NLog | 5.4.0 | 日志入口、控制台与文本日志 |
 | FreeSql / FreeSql.Provider.Sqlite | 3.5.308 | SQLite 数据访问与表结构同步 |
-| EasyTier FFI | 本机旁置库 | 创建、运行和删除 EasyTier 网络实例 |
+| EasyTier FFI | v2.7.2（本机旁置库） | 创建、运行和删除 EasyTier 网络实例 |
 
 ## 工作原理
 
@@ -52,6 +52,7 @@ Program → App → MainWindow（SukiWindow）
 
   Windows 下以 `easytier_ffi.dll` 是否存在决定是否复制这一组文件，请确保目录中同时包含其余三个文件；Linux 下只有在指定 `-r linux-x64` 时才会复制 `libeasytier_ffi.so`。运行时若原生库缺失，应用仍可启动，但所有网络都无法运行（关于页会提示“未找到”）。
 - Native AOT 发布额外需要对应平台的 C++ 工具链（Windows 为 Visual Studio 生成工具，Linux 为 clang），并且必须在对应操作系统上执行。
+- Windows 下编译 `easytier-ffi` 需在 VS 开发者 PowerShell 中执行 `cargo build --release --locked -p easytier-ffi --target x86_64-pc-windows-msvc`（`kcp-sys` 的 bindgen 需要 MSVC 头文件环境变量）；`thunk-rs` 默认用 `curl` 从 GitHub 下载 VC-LTL5 与 YY-Thunks 并调用 `7z` 解包，可设置环境变量 `VC_LTL`、`YY_THUNKS` 指向已解包目录以跳过下载。
 
 ## 构建与运行
 
