@@ -12,6 +12,9 @@
     <EasyTierLinuxFfiRoot Condition="'$(EasyTierLinuxFfiRoot)' == ''">$(MSBuildThisFileDirectory)../.easytier-src/target/x86_64-unknown-linux-gnu/release</EasyTierLinuxFfiRoot>
   </PropertyGroup>
 
+  <!-- 版本号自动生成：基础版本取上方 Version（只写主版本.次版本.内部版本三段），修订号与提交哈希由 Version.targets 在构建时追加。 -->
+  <Import Project="Version.targets" />
+
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.0.4" />
     <PackageReference Include="Avalonia.Desktop" Version="12.0.4" />

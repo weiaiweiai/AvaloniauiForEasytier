@@ -35,7 +35,7 @@ public partial class AboutView : UserControl
     /// <summary>从程序集和运行环境读取版本信息并填充界面。</summary>
     private void RenderEnvironment()
     {
-        var appVersion = GetAssemblyVersion(typeof(AboutView).Assembly);
+        var appVersion = GetAppVersion(typeof(AboutView).Assembly);
         ProductVersionText.Text = $"版本 {appVersion}";
         AppVersionValueText.Text = appVersion;
         FrameworkValueText.Text = RuntimeInformation.FrameworkDescription;
@@ -70,6 +70,31 @@ public partial class AboutView : UserControl
 
         var sizeInMegabytes = new FileInfo(path).Length / 1024d / 1024d;
         NativeLibraryStatusText.Text = $"已就绪（{sizeInMegabytes:0.0} MB）";
+    }
+
+    /// <summary>
+    /// 读取应用自身的完整版本号：优先取构建时写入的信息版本号（含提交哈希，形如 0.1.0.38+de8779b），
+    /// 属性不可用时回退到程序集版本号。
+    /// </summary>
+    /// <param name="assembly">应用主程序集，类型为 Assembly，不可为空，必填。</param>
+    /// <returns>版本号文本，类型为字符串；读取失败时返回占位符。</returns>
+    private static string GetAppVersion(Assembly assembly)
+    {
+        // 信息版本号由构建流程写入，完整保留修订号与提交哈希，直接展示即可。
+        var informationalVersion = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        if (!string.IsNullOrWhiteSpace(informationalVersion))
+        {
+            return informationalVersion;
+        }
+
+        // 裁剪发布可能移除程序集特性，此时退回程序集版本号；修订号为 0 时省略，与基础版本的写法保持一致。
+        var version = assembly.GetName().Version;
+        if (version is null)
+        {
+            return "--";
+        }
+
+        return version.Revision == 0 ? $"{version.Major}.{version.Minor}.{version.Build}" : version.ToString();
     }
 
     /// <summary>

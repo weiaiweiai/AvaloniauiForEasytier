@@ -43,6 +43,17 @@ AvaloniauiForEasytier/bin/Release/net10.0/win-x64/publish/
 AvaloniauiForEasytier/bin/Release/net10.0/linux-x64/publish/
 ```
 
+## 版本号
+
+版本号在构建时自动生成，不需要手工改修订号：
+
+- `AvaloniauiForEasytier.csproj` 中的 `<Version>0.1.0</Version>` 是基础版本，只写主版本.次版本.内部版本三段。
+- 构建时 `Version.targets` 读取 Git：修订号取提交总数（`git rev-list --count HEAD`），信息版本号追加短提交哈希，
+  最终程序集版本为 `0.1.0.38`，信息版本为 `0.1.0.38+de8779b`（数字随仓库提交变化）。
+- Git 不可用或源码目录不是 Git 仓库时保持 `0.1.0`，构建不会失败；需要关闭自动生成时设置
+  `-p:AutoGenerateVersion=false`。
+- 关于页显示的是信息版本号，Windows 文件属性中的“文件版本”为 `0.1.0.38`，“产品版本”为 `0.1.0.38+de8779b`。
+
 ## EasyTier FFI 原生文件
 
 Windows 发布目录除主程序外，还必须保留以下旁置文件：

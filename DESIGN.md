@@ -301,7 +301,7 @@ listeners = []
 
 | 字段 | 数据来源 |
 | --- | --- |
-| 应用版本 | 当前程序集版本号 |
+| 应用版本 | 程序集信息版本号，构建时由基础版本、Git 提交总数与提交哈希生成，形如 `0.1.0.38+de8779b`；属性不可用时回退到程序集版本号 |
 | 运行框架 | `RuntimeInformation.FrameworkDescription` |
 | 界面框架 | Avalonia 程序集版本号 |
 | 主题组件 | SukiUI 程序集版本号 |
@@ -533,6 +533,14 @@ WinDivert64.sys
 - 启用完整裁剪。
 - Avalonia、NLog、FreeSql 和 SQLite 可能产生裁剪或 AOT 分析警告，需要以实际启动验证为准。
 - Windows 和 Linux 必须分别在对应操作系统上执行 AOT 发布，不假设跨系统原生编译。
+
+### 12.3 版本号生成
+
+- `AvaloniauiForEasytier.csproj` 中的 `Version` 只写基础版本（主版本.次版本.内部版本），不手工维护修订号。
+- `Version.targets` 在每次构建时读取 Git：修订号取 `git rev-list --count HEAD` 的提交总数，信息版本号追加 `git rev-parse --short=7 HEAD` 的短哈希，得到 `0.1.0.38` 与 `0.1.0.38+de8779b`。
+- Git 不可用、源码不在仓库中或设计时构建时保持基础版本不变，构建不会因此失败。
+- 设置 `AutoGenerateVersion=false`（csproj 或 `-p:AutoGenerateVersion=false`）可关闭自动生成，直接使用 `Version`。
+- 关于页的“应用版本”读取信息版本号，属性不可用时回退到程序集版本号。
 
 ## 13. 当前真实功能边界
 

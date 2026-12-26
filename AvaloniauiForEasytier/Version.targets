@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 版本号自动生成：以 csproj 中的基础版本（主版本.次版本.内部版本）为前缀，构建时追加 Git 提交总数作为修订号，
+     并把提交哈希写入信息版本号；Git 不可用或不在仓库中时保持基础版本不变。 -->
+<Project>
+  <PropertyGroup>
+    <!-- 设为 false 可关闭自动生成，直接使用 csproj 中的 Version；命令行可用 -p:AutoGenerateVersion=false 临时关闭。 -->
+    <AutoGenerateVersion Condition="'$(AutoGenerateVersion)' == ''">true</AutoGenerateVersion>
+    <!-- Exec 会把 stderr 一并捕获进 ConsoleOutput，Git 的 fatal/warning 文本会污染版本号，因此按平台丢弃 stderr。 -->
+    <GitStderrDiscard Condition="'$(OS)' == 'Windows_NT'">2>nul</GitStderrDiscard>
+    <GitStderrDiscard Condition="'$(OS)' != 'Windows_NT'">2>/dev/null</GitStderrDiscard>
+  </PropertyGroup>
+
+  <!-- 在 SDK 推导程序集版本之前执行；设计时构建与显式关闭时跳过。 -->
+  <Target Name="GenerateGitBuildVersion"
+          BeforeTargets="PrepareForBuild;GetAssemblyVersion"
+          Condition="'$(AutoGenerateVersion)' == 'true' And '$(DesignTimeBuild)' != 'true'">
+    <!-- Git 会从项目目录向上查找仓库，因此 .git 不在项目目录内也能读取；命令失败不中断构建，由下方 ExitCode 判断。 -->
+    <Exec Command="git rev-list --count HEAD $(GitStderrDiscard)" ConsoleToMsBuild="true" EchoOff="true" IgnoreExitCode="true" ContinueOnError="true" StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="_GitCommitCountExitCode" />
+      <Output TaskParameter="ConsoleOutput" PropertyName="_GitCommitCount" />
+    </Exec>
+    <Exec Command="git rev-parse --short=7 HEAD $(GitStderrDiscard)" ConsoleToMsBuild="true" EchoOff="true" IgnoreExitCode="true" ContinueOnError="true" StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="_GitCommitHashExitCode" />
+      <Output TaskParameter="ConsoleOutput" PropertyName="_GitCommitHash" />
+    </Exec>
+
+    <PropertyGroup>
+      <_GitCommitCount>$(_GitCommitCount.Trim())</_GitCommitCount>
+      <_GitCommitHash>$(_GitCommitHash.Trim())</_GitCommitHash>
+    </PropertyGroup>
+
+    <!-- 两条命令都以 0 退出且输出非空才改写版本号，形如 0.1.0.38 与 0.1.0.38+de8779b；
+         信息版本号已含短哈希，关闭 SDK 追加完整哈希，避免出现“短哈希.完整哈希”。 -->
+    <PropertyGroup Condition="'$(_GitCommitCountExitCode)' == '0' And '$(_GitCommitHashExitCode)' == '0' And '$(_GitCommitCount)' != '' And '$(_GitCommitHash)' != ''">
+      <_GitBuildVersion>$(Version).$(_GitCommitCount)</_GitBuildVersion>
+      <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+      <Version>$(_GitBuildVersion)</Version>
+      <AssemblyVersion>$(_GitBuildVersion)</AssemblyVersion>
+      <FileVersion>$(_GitBuildVersion)</FileVersion>
+      <InformationalVersion>$(_GitBuildVersion)+$(_GitCommitHash)</InformationalVersion>
+    </PropertyGroup>
+
+    <!-- 读取失败时仅在详细日志中提示一次，版本号保持基础版本。 -->
+    <Message Importance="low" Text="未读取到 Git 提交信息（rev-list 退出码 $(_GitCommitCountExitCode)，rev-parse 退出码 $(_GitCommitHashExitCode)），版本号保持基础版本 $(Version)。" Condition="'$(_GitBuildVersion)' == ''" />
+  </Target>
+</Project>
