@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using AvaloniauiForEasytier.Services;
 using AvaloniauiForEasytier.Styles;
@@ -42,6 +43,9 @@ public partial class MainWindow : SukiWindow
         _settingsView = new SettingsView(_settingsRepository);
         _aboutView = new AboutView(_runtimeManager);
         InitializeComponent();
+        // 窗口图标使用深色底版本：透明底标志放到深色任务栏上会失去深色环，实底图标在明暗任务栏下都清晰；顶栏和关于页使用透明底标志。
+        using var iconStream = AssetLoader.Open(new Uri("avares://AvaloniauiForEasytier/Assets/logo-tile.png"));
+        Icon = new WindowIcon(iconStream);
         RegisterUiEvents();
         _runtimeManager.StatusChanged += RuntimeManager_StatusChanged;
         UpdateStatusBar();

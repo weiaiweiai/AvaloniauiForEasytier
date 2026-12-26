@@ -16,9 +16,7 @@
                     <Grid RowDefinitions="Auto,Auto">
                         <Border Grid.Row="0" Background="{DynamicResource AppAccentSoftBrush}" CornerRadius="5,5,0,0" Padding="24,22">
                             <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
-                                <Border Width="56" Height="56" CornerRadius="8" Background="{DynamicResource AppAccentBrush}">
-                                    <PathIcon Width="30" Height="30" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Data="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M7,10.5L10,13.5L17,6.5L18.5,8L10,16.5L5.5,12L7,10.5Z" />
-                                </Border>
+                                <Image Width="56" Height="56" VerticalAlignment="Center" Source="avares://AvaloniauiForEasytier/Assets/logo-mark.png" />
                                 <StackPanel Spacing="4" VerticalAlignment="Center">
                                     <TextBlock FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AppTextBrush}" Text="EasyTier" />
                                     <TextBlock FontSize="13" Foreground="{DynamicResource AppAccentTextBrush}" Text="跨平台桌面控制台" />

@@ -22,9 +22,7 @@
         <Border Grid.Row="0" Classes="topbar">
             <Grid ColumnDefinitions="Auto,*">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" Margin="0,0,18,0" VerticalAlignment="Center">
-                    <Border Width="30" Height="30" CornerRadius="6" Background="{DynamicResource AppAccentBrush}">
-                        <PathIcon Width="17" Height="17" Foreground="White" Data="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M7,10.5L10,13.5L17,6.5L18.5,8L10,16.5L5.5,12L7,10.5Z" />
-                    </Border>
+                    <Image Width="30" Height="30" Source="avares://AvaloniauiForEasytier/Assets/logo-mark.png" />
                     <TextBlock FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource AppTextBrush}" Text="EasyTier" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Stretch">

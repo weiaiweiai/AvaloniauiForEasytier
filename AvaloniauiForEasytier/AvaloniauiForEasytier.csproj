@@ -27,6 +27,12 @@
     <PackageReference Include="FreeSql.Provider.Sqlite" Version="3.5.308" />
   </ItemGroup>
 
+  <!-- 应用图标资源，需要显式声明才会嵌入程序集：深色底图标用于窗口图标，透明底标志用于顶栏和关于页。 -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/logo-mark.png" />
+    <AvaloniaResource Include="Assets/logo-tile.png" />
+  </ItemGroup>
+
   <!-- Windows FFI 和网络驱动旁置文件；源文件由 EasyTier 构建产物提供，不提交二进制到应用源码。 -->
   <ItemGroup Condition="'$(RuntimeIdentifier)' != 'linux-x64' And Exists('$(EasyTierWindowsFfiRoot)\easytier_ffi.dll')">
     <None Include="$(EasyTierWindowsFfiRoot)\easytier_ffi.dll" Link="easytier_ffi.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
