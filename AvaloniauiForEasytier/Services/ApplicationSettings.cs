@@ -33,6 +33,12 @@ public sealed class ApplicationSettings
     /// <summary>通知级别取值：全部事件。</summary>
     public const string NotifyAll = "All";
 
+    /// <summary>界面模式取值：简单模式，只能通过房间连接。</summary>
+    public const string UiModeSimple = "Simple";
+
+    /// <summary>界面模式取值：复杂模式，完整控制台。</summary>
+    public const string UiModeComplex = "Complex";
+
     /// <summary>全局唯一设置行的主键；固定为一，不使用自增。</summary>
     [Column(IsPrimary = true)]
     public long Id { get; set; } = 1;
@@ -64,6 +70,10 @@ public sealed class ApplicationSettings
     /// <summary>系统通知级别；取值为 ErrorsOnly、WarningsAndErrors 或 All，默认仅错误。</summary>
     [Column(DbType = "TEXT", IsNullable = false)]
     public string NotificationLevel { get; set; } = NotifyErrorsOnly;
+
+    /// <summary>界面模式；取值为 Simple 或 Complex，由启动时的模式选择窗口或设置页保存；为空表示尚未选择，下次启动时先询问。</summary>
+    [Column(DbType = "TEXT", IsNullable = true)]
+    public string? UiMode { get; set; }
 
     /// <summary>设置最后修改时间。</summary>
     [Column(IsNullable = false)]

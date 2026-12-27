@@ -10,7 +10,7 @@ using System;
 namespace AvaloniauiForEasytier;
 
 /// <summary>
-/// 应用入口：加载样式、在创建窗口前应用已保存的外观设置，启动时先让用户选择界面模式，并让调色板跟随主题变化。
+/// 应用入口：加载样式、在创建窗口前应用已保存的外观设置，按已记住的界面模式创建主窗口（尚未选择时先让用户选择），并让调色板跟随主题变化。
 /// </summary>
 public partial class App : Application
 {
@@ -25,7 +25,7 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// 框架初始化完成后应用已保存的外观设置并显示界面模式选择窗口；用户选定后再创建主窗口。
+    /// 框架初始化完成后应用已保存的外观设置，并按已记住的界面模式创建主窗口；尚未选择时先显示模式选择窗口，选定后记住并创建主窗口。
     /// </summary>
     public override void OnFrameworkInitializationCompleted()
     {
@@ -33,20 +33,67 @@ public partial class App : Application
         {
             // 先应用外观再创建窗口，避免首帧先以浅色显示再切换造成闪烁。
             ApplyStartupAppearance();
-            // 选择窗口先作为主窗口交给生命周期显示；用户关闭它即退出程序，选定后再换成真正的主窗口。
-            var modeWindow = new ModeSelectionWindow();
-            desktop.MainWindow = modeWindow;
-            modeWindow.ModeSelected += mode =>
+            // 已记住界面模式时直接按该模式打开主窗口，不再询问。
+            var savedMode = LoadSavedUiMode();
+            if (savedMode is { } mode)
             {
-                var mainWindow = new MainWindow(mode);
-                desktop.MainWindow = mainWindow;
-                // 必须先显示主窗口再关闭选择窗口：全部窗口关闭时应用会直接退出。
-                mainWindow.Show();
-                modeWindow.Close();
-            };
+                desktop.MainWindow = new MainWindow(mode);
+            }
+            else
+            {
+                // 选择窗口先作为主窗口交给生命周期显示；用户关闭它即退出程序且不保存选择，选定后再换成真正的主窗口。
+                var modeWindow = new ModeSelectionWindow();
+                desktop.MainWindow = modeWindow;
+                modeWindow.ModeSelected += selected =>
+                {
+                    // 记住本次选择，下次启动直接进入；保存失败只记录日志，不影响本次使用。
+                    SaveUiMode(selected);
+                    var mainWindow = new MainWindow(selected);
+                    desktop.MainWindow = mainWindow;
+                    // 必须先显示主窗口再关闭选择窗口：全部窗口关闭时应用会直接退出。
+                    mainWindow.Show();
+                    modeWindow.Close();
+                };
+            }
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>
+    /// 读取已保存的界面模式；尚未选择、取值未知或读取失败时返回空，由启动流程显示模式选择窗口。
+    /// </summary>
+    /// <returns>已保存的界面模式，类型为 UiMode 可空值。</returns>
+    private static UiMode? LoadSavedUiMode()
+    {
+        try
+        {
+            var settings = new ApplicationSettingsRepository(ApplicationLogging.GetRequiredDatabase()).GetOrCreate();
+            return ApplicationSettingsRepository.ParseUiMode(settings.UiMode);
+        }
+        catch (Exception exception)
+        {
+            // 读取失败不影响启动，退回到让用户选择。
+            ApplicationLogging.GetLogger(nameof(App)).Error(exception, "读取已保存的界面模式失败");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// 保存用户选定的界面模式。
+    /// </summary>
+    /// <param name="mode">界面模式，类型为 UiMode，取值为 Simple 或 Complex，必填。</param>
+    private static void SaveUiMode(UiMode mode)
+    {
+        try
+        {
+            new ApplicationSettingsRepository(ApplicationLogging.GetRequiredDatabase()).SaveUiMode(mode);
+        }
+        catch (Exception exception)
+        {
+            // 保存失败只记录日志，本次仍按用户选定的模式进入。
+            ApplicationLogging.GetLogger(nameof(App)).Error(exception, "保存界面模式失败");
+        }
     }
 
     /// <summary>

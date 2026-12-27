@@ -6,7 +6,7 @@ using System;
 namespace AvaloniauiForEasytier.Views;
 
 /// <summary>
-/// 应用设置视图；读写数据库中的全局唯一设置行，主题与界面密度在保存后立即应用到整个应用。
+/// 应用设置视图；读写数据库中的全局唯一设置行，主题与界面密度在保存后立即应用到整个应用，界面模式在保存后下次启动生效。
 /// </summary>
 public partial class SettingsView : UserControl
 {
@@ -60,7 +60,7 @@ public partial class SettingsView : UserControl
         {
             "appearance" => ("外观设置", "调整主题配色与界面密度。"),
             "notification" => ("通知设置", "决定网络状态变化时是否提醒以及提醒范围。"),
-            _ => ("常规设置", "控制应用启动与后台驻留行为。")
+            _ => ("常规设置", "控制界面模式、应用启动与后台驻留行为。")
         };
 
         // 外观设置的主题与密度已即时生效，尚未生效的说明只在仍含未实现能力的常规类别下显示。
@@ -115,6 +115,7 @@ public partial class SettingsView : UserControl
         LaunchAtLoginToggle.IsChecked = launchAtLoginSupported ? LaunchAtLoginService.IsEnabled() : _settings.LaunchAtLogin;
         MinimizeToTrayToggle.IsChecked = _settings.MinimizeToTray;
         CheckUpdatesToggle.IsChecked = _settings.CheckForUpdates;
+        UiModeComboBox.SelectedIndex = GetUiModeIndex(_settings.UiMode);
         ThemeModeComboBox.SelectedIndex = GetThemeIndex(_settings.ThemeMode);
         UiDensityComboBox.SelectedIndex = GetDensityIndex(_settings.UiDensity);
         StatusNotificationToggle.IsChecked = _settings.StatusNotification;
@@ -153,6 +154,7 @@ public partial class SettingsView : UserControl
         settings.LaunchAtLogin = launchAtLoginFailure is null ? launchAtLoginEnabled : LaunchAtLoginService.IsEnabled();
         settings.MinimizeToTray = MinimizeToTrayToggle.IsChecked == true;
         settings.CheckForUpdates = CheckUpdatesToggle.IsChecked == true;
+        settings.UiMode = GetUiModeValue(UiModeComboBox.SelectedIndex);
         settings.ThemeMode = GetThemeValue(ThemeModeComboBox.SelectedIndex);
         settings.UiDensity = GetDensityValue(UiDensityComboBox.SelectedIndex);
         settings.StatusNotification = StatusNotificationToggle.IsChecked == true;
@@ -236,6 +238,20 @@ public partial class SettingsView : UserControl
     /// <param name="index">下拉框序号，类型为 int，取值为零或一，必填。</param>
     /// <returns>密度存储值，类型为字符串。</returns>
     private static string GetDensityValue(int index) => index == 1 ? ApplicationSettings.DensityCompact : ApplicationSettings.DensityComfortable;
+
+    /// <summary>
+    /// 把界面模式存储值转换为下拉框序号。
+    /// </summary>
+    /// <param name="value">界面模式存储值，类型为字符串，取值为 Simple、Complex 或空，可为空，非必填。</param>
+    /// <returns>下拉框序号，类型为 int；简单模式为零，复杂模式、为空或未知值为一。</returns>
+    private static int GetUiModeIndex(string? value) => value == ApplicationSettings.UiModeSimple ? 0 : 1;
+
+    /// <summary>
+    /// 把界面模式下拉框序号转换为存储值。
+    /// </summary>
+    /// <param name="index">下拉框序号，类型为 int，取值为零或一，必填。</param>
+    /// <returns>界面模式存储值，类型为字符串。</returns>
+    private static string GetUiModeValue(int index) => index == 0 ? ApplicationSettings.UiModeSimple : ApplicationSettings.UiModeComplex;
 
     /// <summary>
     /// 把通知级别存储值转换为下拉框序号。

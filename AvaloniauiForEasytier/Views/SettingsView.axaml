@@ -54,14 +54,25 @@
                     <StackPanel Margin="26,24,26,26" Spacing="{DynamicResource AppContentSpacing}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Name="CategoryTitleText" Classes="group-title" Text="常规设置" />
-                            <TextBlock x:Name="CategoryCaptionText" Classes="page-caption" Text="控制应用启动与后台驻留行为。" />
+                            <TextBlock x:Name="CategoryCaptionText" Classes="page-caption" Text="控制界面模式、应用启动与后台驻留行为。" />
                         </StackPanel>
 
-                        <!-- 常规：应用启动与后台行为 -->
+                        <!-- 常规：界面模式、应用启动与后台行为 -->
                         <StackPanel x:Name="GeneralSection" Spacing="10">
                             <TextBlock Classes="section-title" Text="应用行为" />
                             <Border Classes="field-box" Padding="18,4">
                                 <StackPanel>
+                                    <Grid ColumnDefinitions="*,200" MinHeight="{DynamicResource AppSettingRowHeight}">
+                                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Classes="table-cell-strong" Text="界面模式" />
+                                            <TextBlock Classes="hint" Text="保存后下次启动生效；简单模式只能通过房间连接" />
+                                        </StackPanel>
+                                        <ComboBox x:Name="UiModeComboBox" Grid.Column="1" Classes="form" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectedIndex="1">
+                                            <ComboBoxItem Content="简单模式" />
+                                            <ComboBoxItem Content="复杂模式" />
+                                        </ComboBox>
+                                    </Grid>
+                                    <Border Classes="section-divider" />
                                     <Grid ColumnDefinitions="*,Auto" MinHeight="{DynamicResource AppSettingRowHeight}">
                                         <StackPanel Spacing="3" VerticalAlignment="Center">
                                             <TextBlock Classes="table-cell-strong" Text="开机启动" />

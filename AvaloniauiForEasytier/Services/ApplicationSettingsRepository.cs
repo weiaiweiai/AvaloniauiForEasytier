@@ -63,6 +63,37 @@ public sealed class ApplicationSettingsRepository
     }
 
     /// <summary>
+    /// 保存界面模式，供启动时的模式选择窗口和设置页共用；行不存在时自动补插。
+    /// </summary>
+    /// <param name="mode">界面模式，类型为 UiMode，取值为 Simple 或 Complex，必填。</param>
+    /// <returns>保存后的设置，类型为 ApplicationSettings。</returns>
+    public ApplicationSettings SaveUiMode(UiMode mode)
+    {
+        var settings = GetOrCreate();
+        settings.UiMode = ToUiModeValue(mode);
+        return Save(settings);
+    }
+
+    /// <summary>
+    /// 把界面模式存储值转换为枚举。
+    /// </summary>
+    /// <param name="value">界面模式存储值，类型为字符串，取值为 Simple、Complex 或空，可为空，非必填。</param>
+    /// <returns>界面模式，类型为 UiMode 可空值；为空或取值未知时返回空，表示尚未选择。</returns>
+    public static UiMode? ParseUiMode(string? value) => value switch
+    {
+        ApplicationSettings.UiModeSimple => UiMode.Simple,
+        ApplicationSettings.UiModeComplex => UiMode.Complex,
+        _ => null
+    };
+
+    /// <summary>
+    /// 把界面模式转换为存储值。
+    /// </summary>
+    /// <param name="mode">界面模式，类型为 UiMode，取值为 Simple 或 Complex，必填。</param>
+    /// <returns>界面模式存储值，类型为字符串。</returns>
+    public static string ToUiModeValue(UiMode mode) => mode == UiMode.Simple ? ApplicationSettings.UiModeSimple : ApplicationSettings.UiModeComplex;
+
+    /// <summary>
     /// 在并发或数据缺失场景下安全插入设置行。
     /// </summary>
     /// <param name="settings">待插入设置，类型为 ApplicationSettings，不可为空，必填。</param>

@@ -19,7 +19,7 @@
     <StackPanel Margin="28,24" Spacing="14">
         <StackPanel Spacing="4">
             <TextBlock Classes="page-title" FontSize="22" Text="选择界面模式" />
-            <TextBlock Classes="page-caption" TextWrapping="Wrap" Text="请选择本次运行使用的界面模式；下次启动时可重新选择。" />
+            <TextBlock Classes="page-caption" TextWrapping="Wrap" Text="请选择界面模式。选择会被记住，下次启动直接进入；之后可在“设置 → 常规”中更改。" />
         </StackPanel>
 
         <!-- 简单模式：只能通过房间对接码连接 -->

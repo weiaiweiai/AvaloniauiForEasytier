@@ -8,8 +8,8 @@ using System;
 namespace AvaloniauiForEasytier.Views;
 
 /// <summary>
-/// 启动时的界面模式选择窗口：在主窗口之前显示，让用户选择简单模式或复杂模式；
-/// 用户确认后触发 <see cref="ModeSelected"/>，窗口的关闭由订阅方在显示主窗口后负责，直接关闭窗口即退出程序。
+/// 启动时的界面模式选择窗口：尚未记住界面模式时在主窗口之前显示，让用户选择简单模式或复杂模式；
+/// 用户确认后触发 <see cref="ModeSelected"/>，由订阅方保存选择并在显示主窗口后关闭本窗口；直接关闭窗口即退出程序且不保存选择。
 /// </summary>
 public partial class ModeSelectionWindow : SukiWindow
 {
