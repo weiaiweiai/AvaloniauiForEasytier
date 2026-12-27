@@ -19,6 +19,8 @@ public partial class MainWindow : SukiWindow
     private readonly NetworkProfileRepository _profileRepository;
     private readonly ServerEndpointRepository _serverRepository;
     private readonly ApplicationSettingsRepository _settingsRepository;
+    private readonly QuickRoomRepository _roomRepository;
+    private readonly RoomService _roomService;
     private readonly HomeView _homeView;
     private readonly NetworkView _networkView;
     private readonly ServersView _serversView;
@@ -34,12 +36,14 @@ public partial class MainWindow : SukiWindow
         _profileRepository = new NetworkProfileRepository(ApplicationLogging.GetRequiredDatabase());
         _serverRepository = new ServerEndpointRepository(ApplicationLogging.GetRequiredDatabase());
         _settingsRepository = new ApplicationSettingsRepository(ApplicationLogging.GetRequiredDatabase());
+        _roomRepository = new QuickRoomRepository(ApplicationLogging.GetRequiredDatabase());
+        _roomService = new RoomService(_roomRepository, _serverRepository);
         EnsureDefaultProfile();
         _runtimeManager = new NetworkRuntimeManager();
         _networkView = new NetworkView(_profileRepository, _serverRepository, _runtimeManager);
-        _homeView = new HomeView(_profileRepository, _runtimeManager, OpenNetworkFromHome);
+        _homeView = new HomeView(_profileRepository, _serverRepository, _runtimeManager, _roomService, OpenNetworkFromHome, OpenServersFromHome);
         _serversView = new ServersView(_serverRepository);
-        _logsView = new LogsView(_runtimeManager);
+        _logsView = new LogsView(_runtimeManager, _roomService);
         _settingsView = new SettingsView(_settingsRepository);
         _aboutView = new AboutView(_runtimeManager);
         InitializeComponent();
@@ -48,6 +52,7 @@ public partial class MainWindow : SukiWindow
         Icon = new WindowIcon(iconStream);
         RegisterUiEvents();
         _runtimeManager.StatusChanged += RuntimeManager_StatusChanged;
+        _roomService.StatusChanged += RoomService_StatusChanged;
         UpdateStatusBar();
         PageHost.Content = _homeView;
         _ = StartAutoStartNetworksAsync();
@@ -96,6 +101,25 @@ public partial class MainWindow : SukiWindow
     }
 
     /// <summary>
+    /// 响应房间实例状态变化并刷新底部状态栏。
+    /// </summary>
+    /// <param name="instanceName">房间实例名称，类型为字符串，取值为非空名称，必填。</param>
+    /// <param name="eventArgs">状态变化参数，类型为 CoreStatusChangedEventArgs，不可为空，必填。</param>
+    private void RoomService_StatusChanged(string instanceName, CoreStatusChangedEventArgs eventArgs)
+    {
+        Dispatcher.UIThread.Post(UpdateStatusBar);
+    }
+
+    /// <summary>
+    /// 从首页快速开始面板切换到服务器列表页。
+    /// </summary>
+    private void OpenServersFromHome()
+    {
+        PageHost.Content = _serversView;
+        SetSelectedNavigation("servers");
+    }
+
+    /// <summary>
     /// 响应网络状态变化并刷新底部状态栏。
     /// </summary>
     /// <param name="instanceName">发生变化的实例名称，类型为字符串，取值为非空名称，必填。</param>
@@ -106,21 +130,37 @@ public partial class MainWindow : SukiWindow
     }
 
     /// <summary>
-    /// 在窗口关闭后停止并释放全部网络运行时。
+    /// 在窗口关闭后停止并释放全部网络运行时和房间运行时。
     /// </summary>
     /// <param name="sender">触发关闭事件的窗口，类型为对象，可为空，非必填。</param>
     /// <param name="e">关闭事件参数，类型为 EventArgs，不可为空，必填。</param>
     private async void MainWindow_Closed(object? sender, EventArgs e)
     {
-        await _runtimeManager.DisposeAsync();
+        // 先释放网络运行时，再释放房间运行时；前者失败也不影响后者。
+        try
+        {
+            await _runtimeManager.DisposeAsync();
+        }
+        finally
+        {
+            await _roomService.DisposeAsync();
+        }
     }
 
     /// <summary>按全部网络运行数量和原生库状态更新底部状态栏。</summary>
     private void UpdateStatusBar()
     {
         var runningCount = _runtimeManager.RunningCount;
-        FooterStatusText.Text = runningCount > 0 ? $"{runningCount} 个网络运行中" : "网络未运行";
-        FooterStatusIndicator.Fill = runningCount > 0 ? DesktopPalette.Success : DesktopPalette.Neutral;
+        var roomRunning = _roomService.IsRunning; // 标记房间实例是否运行中。
+        var roomText = roomRunning ? $"房间 {_roomService.CurrentRoom?.DisplayText} 运行中" : string.Empty; // 房间运行状态文字。
+        FooterStatusText.Text = (runningCount > 0, roomRunning) switch
+        {
+            (false, false) => "网络未运行",
+            (true, false) => $"{runningCount} 个网络运行中",
+            (false, true) => roomText,
+            _ => $"{runningCount} 个网络运行中 · {roomText}"
+        };
+        FooterStatusIndicator.Fill = runningCount > 0 || roomRunning ? DesktopPalette.Success : DesktopPalette.Neutral;
 
         // 状态栏同时给出已保存网络总数，避免只显示运行数无法判断整体规模。
         var totalCount = _profileRepository.GetAll().Count;

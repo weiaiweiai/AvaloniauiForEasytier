@@ -64,7 +64,8 @@ public partial class NetworkView : UserControl
     /// 选中指定网络并展示详情；配置不存在时清除选择。
     /// </summary>
     /// <param name="profileId">网络主键，类型为 long，取值为大于零的数据库主键，必填。</param>
-    public void OpenNetworkDetail(long profileId)
+    /// <param name="tabIndex">详情标签页序号，类型为 int，取值零为配置、一为节点、二为路由；缺省为零，非必填。</param>
+    public void OpenNetworkDetail(long profileId, int tabIndex = 0)
     {
         if (_repository is null) return;
         var profile = _repository.GetById(profileId);
@@ -77,7 +78,7 @@ public partial class NetworkView : UserControl
         _selectedProfile = profile;
         FillEditor(profile);
         UpdateDetailHeader();
-        ShowDetail();
+        ShowDetail(tabIndex);
         RenderNetworkList();
     }
 
@@ -111,7 +112,7 @@ public partial class NetworkView : UserControl
         foreach (var profile in _profiles)
         {
             var status = _runtimeManager.GetStatus(profile.InstanceName);
-            NetworkListPanel.Children.Add(NetworkCardFactory.CreateCard(profile, status, OpenNetworkDetail, ToggleNetwork));
+            NetworkListPanel.Children.Add(NetworkCardFactory.CreateCard(profile, status, id => OpenNetworkDetail(id), ToggleNetwork));
         }
     }
 
@@ -154,12 +155,15 @@ public partial class NetworkView : UserControl
         RenderNetworkList();
     }
 
-    /// <summary>显示选中网络的详情并默认打开配置标签。</summary>
-    private void ShowDetail()
+    /// <summary>
+    /// 显示选中网络的详情并打开指定标签页。
+    /// </summary>
+    /// <param name="tabIndex">标签页序号，类型为 int，取值零为配置、一为节点、二为路由；缺省为零，非必填。</param>
+    private void ShowDetail(int tabIndex = 0)
     {
         ListRoot.IsVisible = false;
         DetailRoot.IsVisible = true;
-        DetailTabControl.SelectedIndex = 0;
+        DetailTabControl.SelectedIndex = tabIndex;
     }
 
     /// <summary>

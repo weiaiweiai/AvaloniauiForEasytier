@@ -33,14 +33,22 @@ public partial class HomeView : UserControl
     /// 初始化网络总览主页。
     /// </summary>
     /// <param name="repository">网络配置仓储，类型为 NetworkProfileRepository，不可为空，必填。</param>
+    /// <param name="serverRepository">服务器地址仓储，类型为 ServerEndpointRepository，不可为空，必填。</param>
     /// <param name="runtimeManager">多实例运行时管理器，类型为 NetworkRuntimeManager，不可为空，必填。</param>
+    /// <param name="roomService">房间服务，类型为 RoomService，不可为空，必填。</param>
     /// <param name="openNetworkDetail">打开网络详情的回调，类型为 Action&lt;long&gt;；参数为目标网络主键，可空，非必填。</param>
-    public HomeView(NetworkProfileRepository repository, NetworkRuntimeManager runtimeManager, Action<long>? openNetworkDetail = null)
+    /// <param name="openServers">切换到服务器列表页的回调，类型为 Action，可空，非必填。</param>
+    public HomeView(NetworkProfileRepository repository, ServerEndpointRepository serverRepository, NetworkRuntimeManager runtimeManager, RoomService roomService, Action<long>? openNetworkDetail = null, Action? openServers = null)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _runtimeManager = runtimeManager ?? throw new ArgumentNullException(nameof(runtimeManager));
         _openNetworkDetail = openNetworkDetail;
         InitializeComponent();
+        // 快速开始面板挂在首页顶部，房间由独立的房间服务管理，并可把用户引导到服务器列表。
+        QuickStartHost.Child = new QuickStartView(
+            roomService ?? throw new ArgumentNullException(nameof(roomService)),
+            serverRepository ?? throw new ArgumentNullException(nameof(serverRepository)),
+            openServers);
         StartAllButton.Click += StartAllButton_Click;
         StopAllButton.Click += StopAllButton_Click;
         _runtimeManager.StatusChanged += RuntimeManager_StatusChanged;

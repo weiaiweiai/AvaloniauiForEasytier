@@ -50,7 +50,8 @@ Program
        └─ App
            └─ MainWindow（SukiWindow）
                ├─ NetworkView ──网络列表/详情、提供 TOML──┐
-               ├─ HomeView ─────总览与批量启停───────────┤
+               ├─ HomeView ─────快速开始、总览与批量启停──┤
+               ├─ RoomService ──房间独立生命周期──────────────┤
                ├─ ServersView ──服务器地址簿─────────────┤
                ├─ LogsView ─────订阅状态和运行时输出─────┤
                └─ EasyTierFfiRuntime                    │
@@ -69,7 +70,7 @@ ApplicationLogging
 2. `App` 加载 SukiUI 绿色浅色主题，并创建 `MainWindow`。
 3. `MainWindow` 初始化 `NetworkProfileRepository`、`ServerEndpointRepository`、`ApplicationSettingsRepository` 和 `NetworkRuntimeManager`，从 `application.db` 读取全部网络、服务器地址和应用设置。
 4. 首页、网络页、系统日志页和主窗口共享同一个多实例管理器，每个 `InstanceName` 对应一个独立 FFI 运行时。
-5. 主窗口关闭时依次停止并释放全部运行时；应用启动时会自动启动标记为 `AutoStart` 的配置。
+5. 主窗口关闭时依次停止并释放全部运行时和房间运行时；应用启动时会自动启动标记为 `AutoStart` 的配置。
 6. Avalonia 生命周期结束后关闭 NLog，等待异步目标刷新，再释放 FreeSql。
 
 ### 4.2 运行时抽象
@@ -152,10 +153,11 @@ ApplicationLogging
 
 ### 6.1 首页
 
-首页是本机网络总览，提供整体状态汇总、网络快照、批量启停和最近活动。
+首页顶部是快速开始面板（创建或加入房间），其下是整体状态汇总、网络快照、批量启停和最近活动。
 
 #### 已实现功能
 
+- 快速开始面板：一键创建房间并按对接码加入，规则见下文“快速开始面板”。
 - 汇总卡片：服务状态（运行中 X / Y 个网络，带状态圆点，运行中时数值使用绿色）、网络总数、自动启动网络数。
 - 网络快照：带表头的表格，每行一个已保存网络，按列显示网络名称、虚拟网段（未填写时显示“自动分配”）和状态徽标；点击行切换到“网络”页并打开该网络详情。
 - 没有已保存网络时显示居中空状态，引导用户到“网络”页新建。
@@ -166,6 +168,17 @@ ApplicationLogging
 #### 界面预留功能
 
 - 在线节点、本机虚拟 IP、连接质量等单网络统计数据没有接入 EasyTier 实时数据，当前页面不展示这些占位内容。
+
+#### 快速开始面板
+
+首页顶部嵌入 `QuickStartView`，一行命令创建、加入或退出唯一保留的房间，没有独立的快速开始页。房间由 `RoomService` 独立管理：状态存于单行表 `QuickRoom`，运行时是服务自持的 `EasyTierFfiRuntime`，不写入 `NetworkProfiles`，因此不会出现在“网络”页和首页网络卡片中。面板头右侧显示服务器列表数量与“前往服务器列表”；正文左侧是“创建房间并启动”，右侧是对接码输入框与“加入房间”；当前房间行与加入进度行只在用到时展开；面板底部一行灰字给出默认项与前提说明。
+
+- 对接码：四段格式 `AVAET-网络名-密码-校验码`，例如 `AVAET-K7Q29X-M3PQ7D-T`。固定头 `AVAET`；网络名（虚拟网络名称）和密码（认证密钥）各 6 位，由 `RandomNumberGenerator` 从 32 符号表（数字与去掉 I、L、O、U 的大写字母）随机生成；校验码对前三段按位加权求和取模 32，手输错一位立即提示。横杠为必需分隔符，各段忽略首尾空格、字母大小写不敏感。实例名称为 `room-<网络名>`；面板显示“房间 K7Q29X”，复制出去的是完整对接码。对接码即房间凭证，只应通过可信渠道分享。
+- 入口节点：创建与加入都使用“服务器列表”的全部条目（经 `PeerAddressValidator` 校验，无效地址忽略），不在面板中勾选；地址簿为空时两个操作都禁用并提示先添加，不会自动填入公共服务器。双方服务器列表至少要有一个相同的入口节点才能碰面。
+- 创建房间：`RoomService.CreateAsync` 随机生成网络名与密码并写入 `QuickRoom`（`IsOwner` 为 true），再以机器名为节点名、服务器列表为入口节点启动实例（DHCP 自动分配）；结果行显示网络名、复制对接码、填入加入框、退出房间，以及供其他 EasyTier 客户端手动加入的网络名称与密码。启动失败时保留房间记录并显示运行时给出的原因，可输入同一对接码重新进入。
+- 加入房间：输入框实时解析，加入按钮仅在解析成功且服务器列表非空时可用；`RoomService.JoinAsync` 在没有房间时写入 `QuickRoom`（`IsOwner` 为 false）并启动，输入同一对接码（网络名与密码都相同）视为重新进入（已停止则重新启动）。启动成功后每秒采集一次节点快照，最多 15 次：发现本机以外的节点即显示“已加入房间”及在线节点数与本机虚拟地址；超时提示“尚未发现其他节点”，不视为失败。
+- 房间数量限制：只能保留一个房间，由 `RoomService` 与面板双重保证。已有房间时“创建房间并启动”禁用并显示“已有一个房间”，结果行常驻显示当前网络名、我的房间/已加入、运行状态和加入时间；输入其他对接码会被拦截并提示“请先退出当前房间”。点击“退出房间”停止实例并删除 `QuickRoom` 记录，面板恢复为可创建状态。
+- 周边联动：底部状态栏在房间实例运行时追加“房间 xxxx 运行中”；系统日志页同时订阅房间实例的输出与状态；应用退出时随主窗口释放房间运行时。
 
 ### 6.2 网络
 
@@ -419,7 +432,7 @@ Windows 上创建虚拟网卡还依赖旁置的 `wintun.dll`。EasyTier 核心�
 <软件根目录>/application.db
 ```
 
-数据库使用通用文件名，承载关键日志和网络、服务器、应用设置等应用数据；当前创建 `CriticalLogs`、`NetworkProfiles`、`ServerEndpoints` 和 `ApplicationSettings` 四张表。
+数据库使用通用文件名，承载关键日志和网络、服务器、应用设置等应用数据；当前创建 `CriticalLogs`、`NetworkProfiles`、`ServerEndpoints`、`ApplicationSettings` 和 `QuickRoom` 五张表。
 
 `CriticalLogs` 表结构：
 
@@ -473,7 +486,17 @@ Windows 上创建虚拟网卡还依赖旁置的 `wintun.dll`。EasyTier 核心�
 | `NotificationLevel` | `string`/SQLite `TEXT` | 通知级别，取值为 `ErrorsOnly`、`WarningsAndErrors` 或 `All` |
 | `UpdatedAt` | `DateTime` | 设置最后修改时间 |
 
-FreeSql 启动时同步 `CriticalLogRecord`、`NetworkProfile`、`ServerEndpoint` 和 `ApplicationSettings` 对应的表结构。设置行由 `ApplicationSettingsRepository.GetOrCreate` 在首次读取时写入默认值。
+`QuickRoom` 表结构（全局仅一行，主键固定为一）：
+
+| 字段 | 类型 | 用途 |
+| --- | --- | --- |
+| `Id` | `long`，主键固定为一 | 唯一行标识 |
+| `NetworkName` | `string`/SQLite `TEXT` | 虚拟网络名称，对接码第二段，6 位随机字母数字 |
+| `Password` | `string`/SQLite `TEXT` | 认证密钥，对接码第三段，6 位随机字母数字 |
+| `IsOwner` | `bool` | 是否为本机创建的房间 |
+| `JoinedAt` | `DateTime` | 创建或加入房间的时间 |
+
+FreeSql 启动时同步 `CriticalLogRecord`、`NetworkProfile`、`ServerEndpoint`、`ApplicationSettings` 和 `QuickRoom` 对应的表结构。设置行由 `ApplicationSettingsRepository.GetOrCreate` 在首次读取时写入默认值。
 
 ### 9.4 降级策略
 
@@ -553,6 +576,7 @@ WinDivert64.sys
 - 关于页从程序集和运行环境动态读取版本与环境信息，并检测原生库状态。
 - 从多个网络配置生成独立 EasyTier TOML。
 - 首页总览（汇总卡片、网络快照、批量启停、最近活动），快照行可进入网络详情。
+- 首页快速开始面板：房间由独立的 `RoomService` 管理，支持创建、加入、退出唯一保留的房间；入口节点取自服务器列表。
 - 网络页以网络为主体：二级边栏选择网络，详情页集中启停、配置以及节点和路由标签页。
 - 服务器地址簿的增删改查，以及网络配置中勾选服务器地址同步入口节点文本。
 - 服务器地址格式校验：协议、主机名和端口范围，服务器列表与网络配置保存共用同一校验。

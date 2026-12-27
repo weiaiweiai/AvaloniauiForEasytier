@@ -4,15 +4,18 @@
 
     <!-- 页面整体可滚动：卡片按内容高度排列，剩余空间留白 -->
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-        <Grid RowDefinitions="Auto,20,Auto,28,Auto,14,Auto,28,Auto">
+        <Grid RowDefinitions="Auto,16,Auto,16,Auto,24,Auto,14,Auto,28,Auto">
             <!-- 页头 -->
             <StackPanel Grid.Row="0" Spacing="4">
                 <TextBlock Classes="page-title" Text="首页" />
-                <TextBlock Classes="page-caption" Text="查看网络状态，一键启动或停止" />
+                <TextBlock Classes="page-caption" Text="创建或加入房间，查看网络状态，一键启动或停止" />
             </StackPanel>
 
+            <!-- 快速开始：由代码后置挂载 QuickStartView -->
+            <Border x:Name="QuickStartHost" Grid.Row="2" />
+
             <!-- 运行状态面板：整体运行情况和批量启停命令 -->
-            <Border Grid.Row="2" Classes="panel" Padding="24,20">
+            <Border Grid.Row="4" Classes="panel" Padding="24,20">
                 <Grid ColumnDefinitions="Auto,*,Auto">
                     <Border x:Name="SummaryStatusTile" Grid.Column="0" Classes="tile" Width="48" Height="48" Margin="0,0,16,0">
                         <PathIcon x:Name="SummaryStatusIcon" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AppMutedBrush}" Data="M13,3H11V13H13V3M17.83,5.17L16.41,6.59C17.99,7.86 19,9.81 19,12C19,15.87 15.87,19 12,19C8.13,19 5,15.87 5,12C5,9.81 6.01,7.86 7.58,6.59L6.17,5.17C4.23,6.82 3,9.26 3,12C3,16.97 7.03,21 12,21C16.97,21 21,16.97 21,12C21,9.26 19.77,6.82 17.83,5.17Z" />
@@ -42,16 +45,16 @@
             </Border>
 
             <!-- 网络列表标题 -->
-            <Grid Grid.Row="4" ColumnDefinitions="*,Auto">
+            <Grid Grid.Row="6" ColumnDefinitions="*,Auto">
                 <TextBlock Classes="section-title" VerticalAlignment="Center" Text="我的网络" />
                 <TextBlock Grid.Column="1" Classes="hint" VerticalAlignment="Center" Text="点击网络查看详情" />
             </Grid>
 
             <!-- 网络卡片列表：每个已保存网络一张卡片，点击进入详情 -->
-            <StackPanel x:Name="NetworkSnapshotPanel" Grid.Row="6" />
+            <StackPanel x:Name="NetworkSnapshotPanel" Grid.Row="8" />
 
             <!-- 最近活动：来自运行时的真实输出 -->
-            <Border Grid.Row="8" Classes="panel">
+            <Border Grid.Row="10" Classes="panel">
                 <Grid RowDefinitions="Auto,Auto">
                     <Border Grid.Row="0" Classes="panel-header">
                         <Grid ColumnDefinitions="*,Auto">

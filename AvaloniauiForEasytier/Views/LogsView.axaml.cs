@@ -41,7 +41,8 @@ public partial class LogsView : UserControl
     /// 初始化多网络日志视图并订阅运行时输出。
     /// </summary>
     /// <param name="runtimeManager">多实例运行时管理器，类型为 NetworkRuntimeManager，不可为空，必填。</param>
-    public LogsView(NetworkRuntimeManager runtimeManager)
+    /// <param name="roomService">房间服务，类型为 RoomService 可空值；提供时同时显示房间实例的输出与状态，可空，非必填。</param>
+    public LogsView(NetworkRuntimeManager runtimeManager, RoomService? roomService = null)
     {
         _runtimeManager = runtimeManager ?? throw new ArgumentNullException(nameof(runtimeManager));
         InitializeComponent();
@@ -55,6 +56,14 @@ public partial class LogsView : UserControl
         ReloadHistoryButton.Click += ReloadHistoryButton_Click;
         _runtimeManager.OutputReceived += RuntimeManager_OutputReceived;
         _runtimeManager.StatusChanged += RuntimeManager_StatusChanged;
+
+        // 房间实例的输出与状态同样进入日志页，便于排查入口节点和连接问题。
+        if (roomService is not null)
+        {
+            roomService.OutputReceived += RuntimeManager_OutputReceived;
+            roomService.StatusChanged += RuntimeManager_StatusChanged;
+        }
+
         UpdateCounters();
     }
     /// <summary>

@@ -119,6 +119,8 @@ public static class ApplicationLogging
                 _freeSql.CodeFirst.SyncStructure<NetworkProfile>();
                 _freeSql.CodeFirst.SyncStructure<ServerEndpoint>();
                 _freeSql.CodeFirst.SyncStructure<ApplicationSettings>();
+                EnsureQuickRoomStructure(_freeSql);
+                _freeSql.CodeFirst.SyncStructure<QuickRoom>();
 
                 var databaseTarget = new FreeSqlCriticalLogTarget(_freeSql)
                 {
@@ -259,6 +261,22 @@ public static class ApplicationLogging
             "ALTER TABLE NetworkProfiles ADD COLUMN DhcpEnabled INTEGER NOT NULL DEFAULT 1");
         database.Ado.ExecuteNonQuery(
             "UPDATE NetworkProfiles SET DhcpEnabled = 0 WHERE Ipv4 IS NOT NULL AND trim(Ipv4) <> ''");
+    }
+
+    /// <summary>
+    /// 处理旧版 QuickRoom 表：早期版本以 RoomCode 列保存 8 位房间号，与当前 NetworkName、Password 结构不兼容；
+    /// 该表只保存当前房间且当时只有测试数据，直接删除后由 CodeFirst 重建。
+    /// </summary>
+    /// <param name="database">应用数据库连接，类型为 IFreeSql，不可为空，必填。</param>
+    private static void EnsureQuickRoomStructure(IFreeSql database)
+    {
+        // 表不存在时 pragma_table_info 不返回行，计数为零，交由 CodeFirst 创建完整结构。
+        var legacyColumnExists = Convert.ToInt32(database.Ado.ExecuteScalar(
+            "SELECT COUNT(*) FROM pragma_table_info('QuickRoom') WHERE name = 'RoomCode'")) > 0;
+        if (legacyColumnExists)
+        {
+            database.Ado.ExecuteNonQuery("DROP TABLE QuickRoom");
+        }
     }
 
     /// <summary>
