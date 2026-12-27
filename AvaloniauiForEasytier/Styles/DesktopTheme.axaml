@@ -578,6 +578,47 @@
         <Setter Property="Opacity" Value="0.5" />
     </Style>
 
+    <!-- ================= 模式选择项 ================= -->
+    <!-- 启动时选择界面模式的单选项：整行可点击，自绘单选圆点，选中时使用强调色描边与浅底 -->
+    <Style Selector="RadioButton.mode-option">
+        <Setter Property="MinHeight" Value="84" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="RadioButton">
+                <Border x:Name="Root" Background="{DynamicResource AppPanelBrush}"
+                        BorderBrush="{DynamicResource AppOutlineBrush}" BorderThickness="1" CornerRadius="6"
+                        Padding="18,14">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border x:Name="RadioRing" Width="16" Height="16" CornerRadius="8" VerticalAlignment="Top"
+                                Margin="0,3,14,0" BorderThickness="2" BorderBrush="{DynamicResource AppOutlineStrongBrush}">
+                            <Ellipse x:Name="RadioDot" Width="8" Height="8" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                     Fill="{DynamicResource AppAccentBrush}" IsVisible="False" />
+                        </Border>
+                        <ContentPresenter Grid.Column="1" Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          VerticalContentAlignment="Center" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.mode-option:pointerover /template/ Border#Root">
+        <Setter Property="Background" Value="{DynamicResource AppRowHoverBrush}" />
+    </Style>
+    <Style Selector="RadioButton.mode-option:checked /template/ Border#Root">
+        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
+    </Style>
+    <Style Selector="RadioButton.mode-option:checked:pointerover /template/ Border#Root">
+        <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
+    </Style>
+    <Style Selector="RadioButton.mode-option:checked /template/ Border#RadioRing">
+        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+    </Style>
+    <Style Selector="RadioButton.mode-option:checked /template/ Ellipse#RadioDot">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+
     <!-- ================= 列表与表格 ================= -->
     <Style Selector="TextBlock.table-header">
         <Setter Property="FontSize" Value="12" />

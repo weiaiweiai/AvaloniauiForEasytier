@@ -27,12 +27,20 @@ public partial class MainWindow : SukiWindow
     private readonly LogsView _logsView;
     private readonly SettingsView _settingsView;
     private readonly AboutView _aboutView;
+    private readonly UiMode _mode; // 本次运行使用的界面模式，由启动时的模式选择窗口决定。
 
     /// <summary>
-    /// 初始化桌面控制台窗口及默认主页。
+    /// 以复杂模式初始化窗口；供 XAML 预览器和运行时加载器使用，正常启动请走带模式参数的构造函数。
     /// </summary>
-    public MainWindow()
+    public MainWindow() : this(UiMode.Complex) { }
+
+    /// <summary>
+    /// 初始化桌面控制台窗口及默认主页，并按界面模式裁剪导航与首页内容。
+    /// </summary>
+    /// <param name="mode">界面模式，类型为 UiMode，取值为 Simple 或 Complex，必填。</param>
+    public MainWindow(UiMode mode)
     {
+        _mode = mode;
         _profileRepository = new NetworkProfileRepository(ApplicationLogging.GetRequiredDatabase());
         _serverRepository = new ServerEndpointRepository(ApplicationLogging.GetRequiredDatabase());
         _settingsRepository = new ApplicationSettingsRepository(ApplicationLogging.GetRequiredDatabase());
@@ -41,7 +49,7 @@ public partial class MainWindow : SukiWindow
         EnsureDefaultProfile();
         _runtimeManager = new NetworkRuntimeManager();
         _networkView = new NetworkView(_profileRepository, _serverRepository, _runtimeManager);
-        _homeView = new HomeView(_profileRepository, _serverRepository, _runtimeManager, _roomService, OpenNetworkFromHome, OpenServersFromHome);
+        _homeView = new HomeView(_profileRepository, _serverRepository, _runtimeManager, _roomService, OpenNetworkFromHome, OpenServersFromHome, mode);
         _serversView = new ServersView(_serverRepository);
         _logsView = new LogsView(_runtimeManager, _roomService);
         _settingsView = new SettingsView(_settingsRepository);
@@ -53,9 +61,25 @@ public partial class MainWindow : SukiWindow
         RegisterUiEvents();
         _runtimeManager.StatusChanged += RuntimeManager_StatusChanged;
         _roomService.StatusChanged += RoomService_StatusChanged;
+        ApplyMode();
         UpdateStatusBar();
         PageHost.Content = _homeView;
-        _ = StartAutoStartNetworksAsync();
+        // 简单模式没有网络配置页和批量启停入口，自动启动的网络会处于无法管理的状态，因此只在复杂模式下启动。
+        if (_mode == UiMode.Complex)
+        {
+            _ = StartAutoStartNetworksAsync();
+        }
+    }
+
+    /// <summary>
+    /// 按界面模式调整窗口外壳：简单模式隐藏网络页入口和网络数量统计，标题栏标明当前模式。
+    /// </summary>
+    private void ApplyMode()
+    {
+        var isSimpleMode = _mode == UiMode.Simple; // 标记当前是否为简单模式。
+        Title = isSimpleMode ? "EasyTier 桌面控制台 · 简单模式" : "EasyTier 桌面控制台 · 复杂模式";
+        NetworkNavigationButton.IsVisible = !isSimpleMode;
+        NetworkCountPanel.IsVisible = !isSimpleMode;
     }
 
     /// <summary>
@@ -95,6 +119,12 @@ public partial class MainWindow : SukiWindow
     /// <param name="profileId">目标网络主键，类型为 long，取值为大于零的数据库主键，必填。</param>
     private void OpenNetworkFromHome(long profileId)
     {
+        // 简单模式不提供网络配置页，忽略来自网络卡片的详情请求。
+        if (_mode == UiMode.Simple)
+        {
+            return;
+        }
+
         PageHost.Content = _networkView;
         SetSelectedNavigation("network");
         _networkView.OpenNetworkDetail(profileId);
@@ -155,7 +185,7 @@ public partial class MainWindow : SukiWindow
         var roomText = roomRunning ? $"房间 {_roomService.CurrentRoom?.DisplayText} 运行中" : string.Empty; // 房间运行状态文字。
         FooterStatusText.Text = (runningCount > 0, roomRunning) switch
         {
-            (false, false) => "网络未运行",
+            (false, false) => _mode == UiMode.Simple ? "房间未运行" : "网络未运行",
             (true, false) => $"{runningCount} 个网络运行中",
             (false, true) => roomText,
             _ => $"{runningCount} 个网络运行中 · {roomText}"
@@ -217,6 +247,12 @@ public partial class MainWindow : SukiWindow
     public void Navigate_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is not Button button || button.Tag is not string pageKey)
+        {
+            return;
+        }
+
+        // 简单模式只能通过房间连接，网络配置页不可达，直接忽略该导航请求。
+        if (pageKey == "network" && _mode == UiMode.Simple)
         {
             return;
         }

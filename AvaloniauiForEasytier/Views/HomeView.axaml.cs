@@ -13,7 +13,7 @@ using System.Linq;
 namespace AvaloniauiForEasytier.Views;
 
 /// <summary>
-/// 显示网络运行总览、网络卡片和最近活动的主页。
+/// 显示房间快速开始、网络运行总览、网络卡片和最近活动的主页；简单模式只能通过房间连接，隐藏网络管理区。
 /// </summary>
 public partial class HomeView : UserControl
 {
@@ -38,7 +38,8 @@ public partial class HomeView : UserControl
     /// <param name="roomService">房间服务，类型为 RoomService，不可为空，必填。</param>
     /// <param name="openNetworkDetail">打开网络详情的回调，类型为 Action&lt;long&gt;；参数为目标网络主键，可空，非必填。</param>
     /// <param name="openServers">切换到服务器列表页的回调，类型为 Action，可空，非必填。</param>
-    public HomeView(NetworkProfileRepository repository, ServerEndpointRepository serverRepository, NetworkRuntimeManager runtimeManager, RoomService roomService, Action<long>? openNetworkDetail = null, Action? openServers = null)
+    /// <param name="mode">界面模式，类型为 UiMode，取值为 Simple 或 Complex；默认复杂模式，非必填。</param>
+    public HomeView(NetworkProfileRepository repository, ServerEndpointRepository serverRepository, NetworkRuntimeManager runtimeManager, RoomService roomService, Action<long>? openNetworkDetail = null, Action? openServers = null, UiMode mode = UiMode.Complex)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _runtimeManager = runtimeManager ?? throw new ArgumentNullException(nameof(runtimeManager));
@@ -49,10 +50,18 @@ public partial class HomeView : UserControl
             roomService ?? throw new ArgumentNullException(nameof(roomService)),
             serverRepository ?? throw new ArgumentNullException(nameof(serverRepository)),
             openServers);
+        // 简单模式只能通过房间连接：隐藏网络管理区并换用面向房间的说明文字。
+        var isSimpleMode = mode == UiMode.Simple; // 标记当前是否为简单模式。
+        NetworkSection.IsVisible = !isSimpleMode;
+        PageCaptionText.Text = isSimpleMode
+            ? "创建房间并把对接码发给好友，或粘贴好友的对接码加入房间"
+            : "创建或加入房间，查看网络状态，一键启动或停止";
         StartAllButton.Click += StartAllButton_Click;
         StopAllButton.Click += StopAllButton_Click;
         _runtimeManager.StatusChanged += RuntimeManager_StatusChanged;
         _runtimeManager.OutputReceived += RuntimeManager_OutputReceived;
+        // 房间实例的输出同样进入最近活动；简单模式下这是唯一的运行输出来源。
+        roomService.OutputReceived += RoomService_OutputReceived;
         RenderOverview();
     }
 
@@ -72,6 +81,16 @@ public partial class HomeView : UserControl
     /// <param name="instanceName">产生输出的实例名称，类型为字符串，取值为非空名称，必填。</param>
     /// <param name="eventArgs">输出参数，类型为 CoreOutputEventArgs，不可为空，必填。</param>
     private void RuntimeManager_OutputReceived(string instanceName, CoreOutputEventArgs eventArgs)
+    {
+        Dispatcher.UIThread.Post(() => AppendRecentActivity(instanceName, eventArgs));
+    }
+
+    /// <summary>
+    /// 响应房间实例输出并追加到最近活动区域。
+    /// </summary>
+    /// <param name="instanceName">产生输出的房间实例名称，类型为字符串，取值为非空名称，必填。</param>
+    /// <param name="eventArgs">输出参数，类型为 CoreOutputEventArgs，不可为空，必填。</param>
+    private void RoomService_OutputReceived(string instanceName, CoreOutputEventArgs eventArgs)
     {
         Dispatcher.UIThread.Post(() => AppendRecentActivity(instanceName, eventArgs));
     }

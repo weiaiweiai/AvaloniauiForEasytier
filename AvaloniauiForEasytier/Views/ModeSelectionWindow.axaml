@@ -1,0 +1,50 @@
+<suki:SukiWindow xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
+                 x:Class="AvaloniauiForEasytier.Views.ModeSelectionWindow"
+                 mc:Ignorable="d"
+                 d:DesignWidth="560"
+                 d:DesignHeight="440"
+                 Title="选择界面模式"
+                 Width="560"
+                 SizeToContent="Height"
+                 CanResize="False"
+                 IsTitleBarVisible="True"
+                 WindowStartupLocation="CenterScreen"
+                 Background="{DynamicResource AppWorkspaceBrush}">
+
+    <!-- 两个整行可点的单选项加一个进入按钮；未选择时进入按钮禁用 -->
+    <StackPanel Margin="28,24" Spacing="14">
+        <StackPanel Spacing="4">
+            <TextBlock Classes="page-title" FontSize="22" Text="选择界面模式" />
+            <TextBlock Classes="page-caption" TextWrapping="Wrap" Text="请选择本次运行使用的界面模式；下次启动时可重新选择。" />
+        </StackPanel>
+
+        <!-- 简单模式：只能通过房间对接码连接 -->
+        <RadioButton x:Name="SimpleModeOption" Classes="mode-option">
+            <StackPanel Spacing="4">
+                <TextBlock Classes="row-title" Text="简单模式" />
+                <TextBlock Classes="hint" TextWrapping="Wrap"
+                           Text="只能通过房间连接：创建房间后把对接码发给好友，或粘贴好友发来的对接码加入房间。界面只保留首页、服务器列表、系统日志、设置和关于。" />
+            </StackPanel>
+        </RadioButton>
+
+        <!-- 复杂模式：完整控制台 -->
+        <RadioButton x:Name="ComplexModeOption" Classes="mode-option">
+            <StackPanel Spacing="4">
+                <TextBlock Classes="row-title" Text="复杂模式" />
+                <TextBlock Classes="hint" TextWrapping="Wrap"
+                           Text="完整控制台：在房间之外，还可以新建并管理多个网络配置，自定义网络名、密码、节点与路由参数，并一键启动或停止。" />
+            </StackPanel>
+        </RadioButton>
+
+        <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+            <TextBlock x:Name="HintText" Classes="hint" VerticalAlignment="Center" TextWrapping="Wrap"
+                       Text="选择后点击进入；直接关闭此窗口将退出程序。" />
+            <Button x:Name="ConfirmButton" Grid.Column="1" Classes="accent" MinWidth="150" Margin="16,0,0,0"
+                    IsEnabled="False" IsDefault="True" Content="进入" />
+        </Grid>
+    </StackPanel>
+</suki:SukiWindow>
