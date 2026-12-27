@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
@@ -10,7 +11,7 @@ using System;
 namespace AvaloniauiForEasytier;
 
 /// <summary>
-/// 应用入口：加载样式、在创建窗口前应用已保存的外观设置，按已记住的界面模式创建主窗口（尚未选择时先让用户选择），并让调色板跟随主题变化。
+/// 应用入口：加载样式、在创建窗口前应用已保存的外观设置，按已记住的界面模式创建对应主窗口（尚未选择时先让用户选择），并让调色板跟随主题变化。
 /// </summary>
 public partial class App : Application
 {
@@ -25,7 +26,7 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// 框架初始化完成后应用已保存的外观设置，并按已记住的界面模式创建主窗口；尚未选择时先显示模式选择窗口，选定后记住并创建主窗口。
+    /// 框架初始化完成后应用已保存的外观设置，并按已记住的界面模式创建对应主窗口；尚未选择时先显示模式选择窗口，选定后记住并创建主窗口。
     /// </summary>
     public override void OnFrameworkInitializationCompleted()
     {
@@ -37,7 +38,7 @@ public partial class App : Application
             var savedMode = LoadSavedUiMode();
             if (savedMode is { } mode)
             {
-                desktop.MainWindow = new MainWindow(mode);
+                desktop.MainWindow = CreateMainWindow(mode);
             }
             else
             {
@@ -48,7 +49,7 @@ public partial class App : Application
                 {
                     // 记住本次选择，下次启动直接进入；保存失败只记录日志，不影响本次使用。
                     SaveUiMode(selected);
-                    var mainWindow = new MainWindow(selected);
+                    var mainWindow = CreateMainWindow(selected);
                     desktop.MainWindow = mainWindow;
                     // 必须先显示主窗口再关闭选择窗口：全部窗口关闭时应用会直接退出。
                     mainWindow.Show();
@@ -58,6 +59,16 @@ public partial class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>
+    /// 按界面模式创建主窗口：简单模式为紧凑悬浮窗，复杂模式为完整控制台。
+    /// </summary>
+    /// <param name="mode">界面模式，类型为 UiMode，取值为 Simple 或 Complex，必填。</param>
+    /// <returns>主窗口，类型为 Window。</returns>
+    private static Window CreateMainWindow(UiMode mode)
+    {
+        return mode == UiMode.Simple ? new FloatingWindow() : new MainWindow();
     }
 
     /// <summary>

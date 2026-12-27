@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AvaloniauiForEasytier.Views.CompactRoomPanel">
+
+    <!-- 紧凑布局：供简单模式的悬浮窗使用，命令竖向排列；房间逻辑由 RoomPanelBase 提供 -->
+    <Border Classes="panel">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+            <!-- 面板头：标题、入口节点摘要与服务器列表入口 -->
+            <Border Classes="panel-header" Padding="14,0">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <TextBlock Grid.Column="0" Classes="section-title" VerticalAlignment="Center" Text="房间" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="10,0,0,0" VerticalAlignment="Center">
+                        <Ellipse x:Name="ServerIndicator" Width="7" Height="7" VerticalAlignment="Center" Fill="{DynamicResource AppSuccessBrush}" />
+                        <TextBlock x:Name="ServerSummaryText" Classes="hint" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="--" />
+                    </StackPanel>
+                    <Button x:Name="OpenServersButton" Grid.Column="2" Classes="link" Content="服务器" />
+                </Grid>
+            </Border>
+
+            <!-- 命令区：创建按钮、分隔线、对接码输入与加入 -->
+            <StackPanel Grid.Row="1" Margin="14,12,14,0" Spacing="8">
+                <Button x:Name="CreateRoomButton" Classes="accent" HorizontalAlignment="Stretch">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Width="13" Height="13" Data="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z" />
+                        <TextBlock x:Name="CreateRoomButtonText" Text="创建房间并启动" />
+                    </StackPanel>
+                </Button>
+                <Grid ColumnDefinitions="*,Auto,*" VerticalAlignment="Center">
+                    <Border Grid.Column="0" Height="1" Background="{DynamicResource AppOutlineBrush}" />
+                    <TextBlock Grid.Column="1" Classes="hint" Margin="8,0" Text="或加入好友的房间" />
+                    <Border Grid.Column="2" Height="1" Background="{DynamicResource AppOutlineBrush}" />
+                </Grid>
+                <TextBox x:Name="JoinCodeTextBox" Classes="form" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"
+                         FontSize="14" FontWeight="SemiBold" TextAlignment="Center" MaxLength="48"
+                         PlaceholderText="粘贴好友发来的对接码" />
+                <Button x:Name="JoinRoomButton" Classes="outline" HorizontalAlignment="Stretch" IsEnabled="False">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Width="13" Height="13" Data="M10,17L15,12L10,7V10H3V14H10V17M19,3H5A2,2 0 0,0 3,5V9H5V5H19V19H5V15H3V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3Z" />
+                        <TextBlock Text="加入房间" />
+                    </StackPanel>
+                </Button>
+                <TextBlock x:Name="JoinStatusText" Classes="hint" TextWrapping="Wrap" Text="粘贴好友发来的对接码" />
+            </StackPanel>
+
+            <!-- 当前房间：网络名、复制对接码、填入加入框、退出房间和状态说明；有房间时显示 -->
+            <StackPanel x:Name="RoomResultRow" Grid.Row="2" Margin="14,10,14,0" Spacing="8" IsVisible="False">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <TextBlock Grid.Column="0" Classes="field-label" VerticalAlignment="Center" Text="房间" />
+                    <Border Grid.Column="1" Classes="badge" Padding="10,4" HorizontalAlignment="Left">
+                        <TextBlock x:Name="RoomNameText" Classes="mono" FontSize="18" FontWeight="Bold" Text="······" />
+                    </Border>
+                </Grid>
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                    <Button x:Name="CopyJoinCodeButton" Grid.Column="0" Classes="outline row-action" Content="复制对接码" />
+                    <Button x:Name="FillJoinCodeButton" Grid.Column="1" Classes="outline row-action" Content="填入加入框" />
+                    <Button x:Name="LeaveRoomButton" Grid.Column="2" Classes="danger row-action" Content="退出房间" />
+                </Grid>
+                <TextBlock x:Name="RoomStatusText" Classes="hint" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- 加入进度：四步状态和进度说明；步骤容器可换行以适应窄窗口 -->
+            <StackPanel x:Name="JoinProgressRow" Grid.Row="3" Margin="14,10,14,0" Spacing="6" IsVisible="False">
+                <WrapPanel x:Name="JoinStepsPanel" Orientation="Horizontal" />
+                <TextBlock x:Name="JoinProgressText" Classes="hint" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- 默认项与前提说明 -->
+            <TextBlock x:Name="DefaultHintText" Grid.Row="4" Classes="hint" Margin="14,8,14,12" TextWrapping="Wrap" Text="--" />
+        </Grid>
+    </Border>
+</UserControl>

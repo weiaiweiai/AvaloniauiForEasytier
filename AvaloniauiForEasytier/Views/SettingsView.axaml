@@ -65,7 +65,7 @@
                                     <Grid ColumnDefinitions="*,200" MinHeight="{DynamicResource AppSettingRowHeight}">
                                         <StackPanel Spacing="3" VerticalAlignment="Center">
                                             <TextBlock Classes="table-cell-strong" Text="界面模式" />
-                                            <TextBlock Classes="hint" Text="保存后下次启动生效；简单模式只能通过房间连接" />
+                                            <TextBlock Classes="hint" Text="保存后下次启动生效；简单模式为紧凑悬浮窗，只能通过房间连接" />
                                         </StackPanel>
                                         <ComboBox x:Name="UiModeComboBox" Grid.Column="1" Classes="form" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectedIndex="1">
                                             <ComboBoxItem Content="简单模式" />

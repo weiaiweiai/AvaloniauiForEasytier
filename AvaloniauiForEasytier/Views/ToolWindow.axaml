@@ -1,0 +1,23 @@
+<suki:SukiWindow xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
+                 x:Class="AvaloniauiForEasytier.Views.ToolWindow"
+                 mc:Ignorable="d"
+                 d:DesignWidth="960"
+                 d:DesignHeight="620"
+                 Title="EasyTier"
+                 Width="960"
+                 Height="620"
+                 MinWidth="640"
+                 MinHeight="440"
+                 CanResize="True"
+                 IsTitleBarVisible="True"
+                 WindowStartupLocation="CenterOwner"
+                 Icon="avares://AvaloniauiForEasytier/Assets/logo-tile.png"
+                 Background="{DynamicResource AppWorkspaceBrush}">
+
+    <!-- 页面落在带工作区留白的容器中，与主窗口一致；关闭窗口前由悬浮窗调用 DetachPage 摘下页面 -->
+    <Border x:Name="PageHost" Padding="{DynamicResource AppWorkspacePadding}" />
+</suki:SukiWindow>

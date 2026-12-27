@@ -4,60 +4,57 @@
 
     <!-- 页面整体可滚动：卡片按内容高度排列，剩余空间留白 -->
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-        <Grid RowDefinitions="Auto,16,Auto,16,Auto,28,Auto">
+        <Grid RowDefinitions="Auto,16,Auto,16,Auto,24,Auto,14,Auto,28,Auto">
             <!-- 页头 -->
             <StackPanel Grid.Row="0" Spacing="4">
                 <TextBlock Classes="page-title" Text="首页" />
-                <TextBlock x:Name="PageCaptionText" Classes="page-caption" Text="创建或加入房间，查看网络状态，一键启动或停止" />
+                <TextBlock Classes="page-caption" Text="创建或加入房间，查看网络状态，一键启动或停止" />
             </StackPanel>
 
-            <!-- 快速开始：由代码后置挂载 QuickStartView，房间是两种模式共有的连接方式 -->
+            <!-- 快速开始：由代码后置挂载 QuickStartView -->
             <Border x:Name="QuickStartHost" Grid.Row="2" />
 
-            <!-- 网络管理区：运行总览、批量启停和网络卡片；简单模式只能通过房间连接，整组隐藏 -->
-            <StackPanel x:Name="NetworkSection" Grid.Row="4">
-                <!-- 运行状态面板：整体运行情况和批量启停命令 -->
-                <Border Classes="panel" Padding="24,20" Margin="0,0,0,24">
-                    <Grid ColumnDefinitions="Auto,*,Auto">
-                        <Border x:Name="SummaryStatusTile" Grid.Column="0" Classes="tile" Width="48" Height="48" Margin="0,0,16,0">
-                            <PathIcon x:Name="SummaryStatusIcon" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AppMutedBrush}" Data="M13,3H11V13H13V3M17.83,5.17L16.41,6.59C17.99,7.86 19,9.81 19,12C19,15.87 15.87,19 12,19C8.13,19 5,15.87 5,12C5,9.81 6.01,7.86 7.58,6.59L6.17,5.17C4.23,6.82 3,9.26 3,12C3,16.97 7.03,21 12,21C16.97,21 21,16.97 21,12C21,9.26 19.77,6.82 17.83,5.17Z" />
-                        </Border>
-                        <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <Ellipse x:Name="SummaryStatusIndicator" Width="9" Height="9" VerticalAlignment="Center" Fill="{DynamicResource AppPlaceholderBrush}" />
-                                <TextBlock x:Name="ServiceStatusValueText" Classes="summary-title" Text="网络未运行" />
+            <!-- 运行状态面板：整体运行情况和批量启停命令 -->
+            <Border Grid.Row="4" Classes="panel" Padding="24,20">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border x:Name="SummaryStatusTile" Grid.Column="0" Classes="tile" Width="48" Height="48" Margin="0,0,16,0">
+                        <PathIcon x:Name="SummaryStatusIcon" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AppMutedBrush}" Data="M13,3H11V13H13V3M17.83,5.17L16.41,6.59C17.99,7.86 19,9.81 19,12C19,15.87 15.87,19 12,19C8.13,19 5,15.87 5,12C5,9.81 6.01,7.86 7.58,6.59L6.17,5.17C4.23,6.82 3,9.26 3,12C3,16.97 7.03,21 12,21C16.97,21 21,16.97 21,12C21,9.26 19.77,6.82 17.83,5.17Z" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Ellipse x:Name="SummaryStatusIndicator" Width="9" Height="9" VerticalAlignment="Center" Fill="{DynamicResource AppPlaceholderBrush}" />
+                            <TextBlock x:Name="ServiceStatusValueText" Classes="summary-title" Text="网络未运行" />
+                        </StackPanel>
+                        <TextBlock x:Name="ServiceStatusDescriptionText" Classes="summary-note" Text="共 0 个网络" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Button x:Name="StartAllButton" Classes="accent">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Width="12" Height="12" Data="M8,5V19L19,12L8,5Z" />
+                                <TextBlock Text="启动全部" />
                             </StackPanel>
-                            <TextBlock x:Name="ServiceStatusDescriptionText" Classes="summary-note" Text="共 0 个网络" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                            <Button x:Name="StartAllButton" Classes="accent">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <PathIcon Width="12" Height="12" Data="M8,5V19L19,12L8,5Z" />
-                                    <TextBlock Text="启动全部" />
-                                </StackPanel>
-                            </Button>
-                            <Button x:Name="StopAllButton" Classes="outline">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <PathIcon Width="12" Height="12" Data="M6,6H18V18H6V6Z" />
-                                    <TextBlock Text="停止全部" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
-                <!-- 网络列表标题 -->
-                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,14">
-                    <TextBlock Classes="section-title" VerticalAlignment="Center" Text="我的网络" />
-                    <TextBlock Grid.Column="1" Classes="hint" VerticalAlignment="Center" Text="点击网络查看详情" />
+                        </Button>
+                        <Button x:Name="StopAllButton" Classes="outline">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Width="12" Height="12" Data="M6,6H18V18H6V6Z" />
+                                <TextBlock Text="停止全部" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
                 </Grid>
+            </Border>
 
-                <!-- 网络卡片列表：每个已保存网络一张卡片，点击进入详情 -->
-                <StackPanel x:Name="NetworkSnapshotPanel" />
-            </StackPanel>
+            <!-- 网络列表标题 -->
+            <Grid Grid.Row="6" ColumnDefinitions="*,Auto">
+                <TextBlock Classes="section-title" VerticalAlignment="Center" Text="我的网络" />
+                <TextBlock Grid.Column="1" Classes="hint" VerticalAlignment="Center" Text="点击网络查看详情" />
+            </Grid>
+
+            <!-- 网络卡片列表：每个已保存网络一张卡片，点击进入详情 -->
+            <StackPanel x:Name="NetworkSnapshotPanel" Grid.Row="8" />
 
             <!-- 最近活动：来自网络实例与房间实例的真实输出 -->
-            <Border Grid.Row="6" Classes="panel">
+            <Border Grid.Row="10" Classes="panel">
                 <Grid RowDefinitions="Auto,Auto">
                     <Border Grid.Row="0" Classes="panel-header">
                         <Grid ColumnDefinitions="*,Auto">

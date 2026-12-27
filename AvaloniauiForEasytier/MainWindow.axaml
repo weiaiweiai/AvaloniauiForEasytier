@@ -76,11 +76,8 @@
             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <Ellipse x:Name="FooterStatusIndicator" Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource AppPlaceholderBrush}" />
                 <TextBlock x:Name="FooterStatusText" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center" Foreground="{DynamicResource AppTextBrush}" Text="网络未运行" />
-                <!-- 已保存网络数量：简单模式只能通过房间连接，整段隐藏 -->
-                <StackPanel x:Name="NetworkCountPanel" Orientation="Horizontal" Spacing="8">
-                    <Border Classes="status-divider" />
-                    <TextBlock x:Name="RunningNetworkCountText" Classes="status-text" Text="共 0 个网络" />
-                </StackPanel>
+                <Border Classes="status-divider" />
+                <TextBlock x:Name="RunningNetworkCountText" Classes="status-text" Text="共 0 个网络" />
                 <Border Classes="status-divider" />
                 <Ellipse x:Name="FooterRuntimeIndicator" Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource AppPlaceholderBrush}" />
                 <TextBlock x:Name="FooterRuntimeText" Classes="status-text" Text="原生库检测中" />

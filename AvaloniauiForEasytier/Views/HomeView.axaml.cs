@@ -13,13 +13,10 @@ using System.Linq;
 namespace AvaloniauiForEasytier.Views;
 
 /// <summary>
-/// 显示房间快速开始、网络运行总览、网络卡片和最近活动的主页；简单模式只能通过房间连接，隐藏网络管理区。
+/// 显示房间快速开始、网络运行总览、网络卡片和最近活动的主页。
 /// </summary>
 public partial class HomeView : UserControl
 {
-    /// <summary>最近活动区域最多保留的输出条数。</summary>
-    private const int MaxRecentActivityCount = 6;
-
     private readonly NetworkProfileRepository? _repository;
     private readonly NetworkRuntimeManager? _runtimeManager;
     private readonly Action<long>? _openNetworkDetail;
@@ -38,8 +35,7 @@ public partial class HomeView : UserControl
     /// <param name="roomService">房间服务，类型为 RoomService，不可为空，必填。</param>
     /// <param name="openNetworkDetail">打开网络详情的回调，类型为 Action&lt;long&gt;；参数为目标网络主键，可空，非必填。</param>
     /// <param name="openServers">切换到服务器列表页的回调，类型为 Action，可空，非必填。</param>
-    /// <param name="mode">界面模式，类型为 UiMode，取值为 Simple 或 Complex；默认复杂模式，非必填。</param>
-    public HomeView(NetworkProfileRepository repository, ServerEndpointRepository serverRepository, NetworkRuntimeManager runtimeManager, RoomService roomService, Action<long>? openNetworkDetail = null, Action? openServers = null, UiMode mode = UiMode.Complex)
+    public HomeView(NetworkProfileRepository repository, ServerEndpointRepository serverRepository, NetworkRuntimeManager runtimeManager, RoomService roomService, Action<long>? openNetworkDetail = null, Action? openServers = null)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _runtimeManager = runtimeManager ?? throw new ArgumentNullException(nameof(runtimeManager));
@@ -50,12 +46,6 @@ public partial class HomeView : UserControl
             roomService ?? throw new ArgumentNullException(nameof(roomService)),
             serverRepository ?? throw new ArgumentNullException(nameof(serverRepository)),
             openServers);
-        // 简单模式只能通过房间连接：隐藏网络管理区并换用面向房间的说明文字。
-        var isSimpleMode = mode == UiMode.Simple; // 标记当前是否为简单模式。
-        NetworkSection.IsVisible = !isSimpleMode;
-        PageCaptionText.Text = isSimpleMode
-            ? "创建房间并把对接码发给好友，或粘贴好友的对接码加入房间"
-            : "创建或加入房间，查看网络状态，一键启动或停止";
         StartAllButton.Click += StartAllButton_Click;
         StopAllButton.Click += StopAllButton_Click;
         _runtimeManager.StatusChanged += RuntimeManager_StatusChanged;
@@ -82,7 +72,7 @@ public partial class HomeView : UserControl
     /// <param name="eventArgs">输出参数，类型为 CoreOutputEventArgs，不可为空，必填。</param>
     private void RuntimeManager_OutputReceived(string instanceName, CoreOutputEventArgs eventArgs)
     {
-        Dispatcher.UIThread.Post(() => AppendRecentActivity(instanceName, eventArgs));
+        Dispatcher.UIThread.Post(() => RecentActivityList.Append(RecentActivityPanel, RecentActivityEmptyText, instanceName, eventArgs));
     }
 
     /// <summary>
@@ -92,7 +82,7 @@ public partial class HomeView : UserControl
     /// <param name="eventArgs">输出参数，类型为 CoreOutputEventArgs，不可为空，必填。</param>
     private void RoomService_OutputReceived(string instanceName, CoreOutputEventArgs eventArgs)
     {
-        Dispatcher.UIThread.Post(() => AppendRecentActivity(instanceName, eventArgs));
+        Dispatcher.UIThread.Post(() => RecentActivityList.Append(RecentActivityPanel, RecentActivityEmptyText, instanceName, eventArgs));
     }
 
     /// <summary>
@@ -111,7 +101,7 @@ public partial class HomeView : UserControl
         }
         catch (Exception exception)
         {
-            AppendRecentActivity("系统", new CoreOutputEventArgs(CoreOutputKind.StandardError, $"批量启动失败：{exception.Message}"));
+            RecentActivityList.Append(RecentActivityPanel, RecentActivityEmptyText, "系统", new CoreOutputEventArgs(CoreOutputKind.StandardError, $"批量启动失败：{exception.Message}"));
         }
         finally
         {
@@ -136,7 +126,7 @@ public partial class HomeView : UserControl
         }
         catch (Exception exception)
         {
-            AppendRecentActivity("系统", new CoreOutputEventArgs(CoreOutputKind.StandardError, $"批量停止失败：{exception.Message}"));
+            RecentActivityList.Append(RecentActivityPanel, RecentActivityEmptyText, "系统", new CoreOutputEventArgs(CoreOutputKind.StandardError, $"批量停止失败：{exception.Message}"));
         }
         finally
         {
@@ -225,62 +215,5 @@ public partial class HomeView : UserControl
         var enabled = !_isBatchOperating && _profiles.Count > 0;
         StartAllButton.IsEnabled = enabled;
         StopAllButton.IsEnabled = enabled;
-    }
-
-    /// <summary>
-    /// 追加一条最近活动输出。
-    /// </summary>
-    /// <param name="instanceName">产生输出的实例名称，类型为字符串，取值为非空名称，必填。</param>
-    /// <param name="eventArgs">输出参数，类型为 CoreOutputEventArgs，不可为空，必填。</param>
-    private void AppendRecentActivity(string instanceName, CoreOutputEventArgs eventArgs)
-    {
-        // 多行输出压缩为单行，保持最近活动区域整齐。
-        var message = (eventArgs.Message ?? string.Empty).Replace("\r", " ").Replace("\n", " ").Trim();
-        if (message.Length == 0) return;
-
-        // 第一条真实输出到达后移除空提示。
-        if (RecentActivityPanel.Children.Contains(RecentActivityEmptyText))
-        {
-            RecentActivityPanel.Children.Remove(RecentActivityEmptyText);
-        }
-
-        var row = new Grid();
-        row.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(72, GridUnitType.Pixel)));
-        row.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
-
-        // 时间列使用等宽字体，使多行输出的时间戳纵向对齐。
-        var timeText = new TextBlock
-        {
-            Classes = { "mono" },
-            Text = eventArgs.Timestamp.LocalDateTime.ToString("HH:mm:ss"),
-            FontSize = 12,
-            Foreground = DesktopPalette.Placeholder,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-
-        // 错误输出用危险色，系统输出用强调文字色，普通输出使用常规文字色。
-        var messageText = new TextBlock
-        {
-            Text = $"{instanceName}：{message}",
-            FontSize = 13,
-            Foreground = eventArgs.Kind switch
-            {
-                CoreOutputKind.StandardError => DesktopPalette.Danger,
-                CoreOutputKind.System => DesktopPalette.AccentText,
-                _ => DesktopPalette.TextSecondary
-            },
-            VerticalAlignment = VerticalAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis
-        };
-        Grid.SetColumn(messageText, 1);
-        row.Children.Add(timeText);
-        row.Children.Add(messageText);
-        RecentActivityPanel.Children.Add(row);
-
-        // 超出保留上限时移除最早一条。
-        while (RecentActivityPanel.Children.Count > MaxRecentActivityCount)
-        {
-            RecentActivityPanel.Children.RemoveAt(0);
-        }
     }
 }

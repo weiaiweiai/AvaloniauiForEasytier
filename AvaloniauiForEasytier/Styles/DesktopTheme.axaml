@@ -846,6 +846,66 @@
         <Setter Property="IsVisible" Value="True" />
     </Style>
 
+    <!-- ================= 悬浮窗工具栏 ================= -->
+    <!-- 图标工具按钮：透明底方形，悬停浅底；用于简单模式悬浮窗底栏 -->
+    <Style Selector="Button.tool">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinWidth" Value="28" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.tool:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppNeutralSoftBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+    </Style>
+    <Style Selector="Button.tool:pressed">
+        <Setter Property="Background" Value="{DynamicResource AppOutlineBrush}" />
+    </Style>
+    <Style Selector="Button.tool PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.tool:pointerover PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+    </Style>
+    <!-- 置顶开关：与图标工具按钮同形，选中时显示强调色 -->
+    <Style Selector="ToggleButton.tool">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinWidth" Value="28" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ToggleButton.tool:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppNeutralSoftBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.tool:checked">
+        <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppAccentTextBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.tool PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.tool:checked PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AppAccentTextBrush}" />
+    </Style>
+
     <!-- ================= 状态与空状态 ================= -->
     <Style Selector="TextBlock.status-text">
         <Setter Property="FontSize" Value="12" />

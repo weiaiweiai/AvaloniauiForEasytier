@@ -27,7 +27,7 @@
             <StackPanel Spacing="4">
                 <TextBlock Classes="row-title" Text="简单模式" />
                 <TextBlock Classes="hint" TextWrapping="Wrap"
-                           Text="只能通过房间连接：创建房间后把对接码发给好友，或粘贴好友发来的对接码加入房间。界面只保留首页、服务器列表、系统日志、设置和关于。" />
+                           Text="只能通过房间连接：创建房间后把对接码发给好友，或粘贴好友发来的对接码加入房间。界面是一个紧凑的悬浮窗，服务器、日志和设置从底栏打开。" />
             </StackPanel>
         </RadioButton>
 
