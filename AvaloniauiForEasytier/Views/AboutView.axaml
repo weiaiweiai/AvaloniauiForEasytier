@@ -31,6 +31,21 @@
                                 </StackPanel>
                             </Border>
                             <TextBlock Classes="hint" TextWrapping="Wrap" Text="用于管理 EasyTier 虚拟网络服务" />
+                            <!-- 项目链接：点击后用系统默认浏览器打开，实际地址由代码后置写入工具提示 -->
+                            <StackPanel Orientation="Horizontal" Spacing="2" Margin="-8,6,0,0">
+                                <Button x:Name="GitHubHomeButton" Classes="link">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <PathIcon Width="14" Height="14" Data="M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z" />
+                                        <TextBlock VerticalAlignment="Center" Text="GitHub 主页" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="GitHubRepositoryButton" Classes="link">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <PathIcon Width="14" Height="14" Data="M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z" />
+                                        <TextBlock VerticalAlignment="Center" Text="项目仓库" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
                         </StackPanel>
                     </Grid>
                 </Border>

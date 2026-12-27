@@ -279,6 +279,32 @@
         <Setter Property="Foreground" Value="{DynamicResource AppPlaceholderBrush}" />
     </Style>
 
+    <!-- 外部链接：透明底蓝色文字，用于关于页跳转 GitHub 主页与项目仓库 -->
+    <Style Selector="Button.link">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource AppAccentTextBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.link:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+    </Style>
+    <Style Selector="Button.link:pressed">
+        <Setter Property="Background" Value="{DynamicResource AppAccentBorderBrush}" />
+    </Style>
+    <Style Selector="Button.link PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+    </Style>
+
     <!-- 危险操作按钮：平时只显示文字，悬停时才出现浅红底色 -->
     <Style Selector="Button.danger">
         <Setter Property="MinHeight" Value="38" />
