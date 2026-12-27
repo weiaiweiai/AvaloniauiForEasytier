@@ -51,7 +51,7 @@
 
                 <!-- 设置内容 -->
                 <Border Grid.Column="2" Classes="panel" VerticalAlignment="Top">
-                    <StackPanel Margin="26,24,26,26" Spacing="16">
+                    <StackPanel Margin="26,24,26,26" Spacing="{DynamicResource AppContentSpacing}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Name="CategoryTitleText" Classes="group-title" Text="常规设置" />
                             <TextBlock x:Name="CategoryCaptionText" Classes="page-caption" Text="控制应用启动与后台驻留行为。" />
@@ -62,7 +62,7 @@
                             <TextBlock Classes="section-title" Text="应用行为" />
                             <Border Classes="field-box" Padding="18,4">
                                 <StackPanel>
-                                    <Grid ColumnDefinitions="*,Auto" MinHeight="66">
+                                    <Grid ColumnDefinitions="*,Auto" MinHeight="{DynamicResource AppSettingRowHeight}">
                                         <StackPanel Spacing="3" VerticalAlignment="Center">
                                             <TextBlock Classes="table-cell-strong" Text="开机启动" />
                                             <TextBlock x:Name="LaunchAtLoginHintText" Classes="hint" Text="登录系统后自动启动控制台" />
@@ -70,7 +70,7 @@
                                         <ToggleButton x:Name="LaunchAtLoginToggle" Grid.Column="1" Classes="switch" VerticalAlignment="Center" />
                                     </Grid>
                                     <Border Classes="section-divider" />
-                                    <Grid ColumnDefinitions="*,Auto" MinHeight="66">
+                                    <Grid ColumnDefinitions="*,Auto" MinHeight="{DynamicResource AppSettingRowHeight}">
                                         <StackPanel Spacing="3" VerticalAlignment="Center">
                                             <TextBlock Classes="table-cell-strong" Text="最小化到托盘" />
                                             <TextBlock Classes="hint" Text="关闭窗口时继续在后台运行" />
@@ -78,7 +78,7 @@
                                         <ToggleButton x:Name="MinimizeToTrayToggle" Grid.Column="1" Classes="switch" VerticalAlignment="Center" />
                                     </Grid>
                                     <Border Classes="section-divider" />
-                                    <Grid ColumnDefinitions="*,Auto" MinHeight="66">
+                                    <Grid ColumnDefinitions="*,Auto" MinHeight="{DynamicResource AppSettingRowHeight}">
                                         <StackPanel Spacing="3" VerticalAlignment="Center">
                                             <TextBlock Classes="table-cell-strong" Text="启动后自动检查更新" />
                                             <TextBlock Classes="hint" Text="仅检查应用版本，不会自动安装" />
@@ -94,10 +94,10 @@
                             <TextBlock Classes="section-title" Text="外观" />
                             <Border Classes="field-box" Padding="18,4">
                                 <StackPanel>
-                                    <Grid ColumnDefinitions="*,200" MinHeight="66">
+                                    <Grid ColumnDefinitions="*,200" MinHeight="{DynamicResource AppSettingRowHeight}">
                                         <StackPanel Spacing="3" VerticalAlignment="Center">
                                             <TextBlock Classes="table-cell-strong" Text="主题" />
-                                            <TextBlock Classes="hint" Text="保存后在下次启动生效" />
+                                            <TextBlock Classes="hint" Text="保存后立即生效；跟随系统时随系统深浅色切换" />
                                         </StackPanel>
                                         <ComboBox x:Name="ThemeModeComboBox" Grid.Column="1" Classes="form" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectedIndex="0">
                                             <ComboBoxItem Content="跟随系统" />
@@ -106,7 +106,7 @@
                                         </ComboBox>
                                     </Grid>
                                     <Border Classes="section-divider" />
-                                    <Grid ColumnDefinitions="*,200" MinHeight="66">
+                                    <Grid ColumnDefinitions="*,200" MinHeight="{DynamicResource AppSettingRowHeight}">
                                         <StackPanel Spacing="3" VerticalAlignment="Center">
                                             <TextBlock Classes="table-cell-strong" Text="界面密度" />
                                             <TextBlock Classes="hint" Text="紧凑模式减小行高和间距" />
@@ -125,7 +125,7 @@
                             <TextBlock Classes="section-title" Text="通知" />
                             <Border Classes="field-box" Padding="18,4">
                                 <StackPanel>
-                                    <Grid ColumnDefinitions="*,Auto" MinHeight="66">
+                                    <Grid ColumnDefinitions="*,Auto" MinHeight="{DynamicResource AppSettingRowHeight}">
                                         <StackPanel Spacing="3" VerticalAlignment="Center">
                                             <TextBlock Classes="table-cell-strong" Text="服务状态变化通知" />
                                             <TextBlock Classes="hint" Text="网络启动、停止或异常时提醒" />
@@ -133,7 +133,7 @@
                                         <ToggleButton x:Name="StatusNotificationToggle" Grid.Column="1" Classes="switch" VerticalAlignment="Center" />
                                     </Grid>
                                     <Border Classes="section-divider" />
-                                    <Grid ColumnDefinitions="*,200" MinHeight="66">
+                                    <Grid ColumnDefinitions="*,200" MinHeight="{DynamicResource AppSettingRowHeight}">
                                         <StackPanel Spacing="3" VerticalAlignment="Center">
                                             <TextBlock Classes="table-cell-strong" Text="通知级别" />
                                             <TextBlock Classes="hint" Text="决定哪些事件触发通知" />
@@ -148,7 +148,7 @@
                             </Border>
                         </StackPanel>
 
-                        <TextBlock x:Name="PendingFeatureText" Classes="hint" TextWrapping="Wrap" Text="托盘驻留、更新检查、动态主题和系统通知目前仅保存设置值，实际行为尚未接入。" />
+                        <TextBlock x:Name="PendingFeatureText" Classes="hint" TextWrapping="Wrap" Text="托盘驻留和更新检查目前仅保存设置值，实际行为尚未接入。" />
                     </StackPanel>
                 </Border>
             </Grid>

@@ -1,52 +1,137 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Styles.Resources>
-        <!-- ================= 表面与描边：浅色平面，面板只靠 1px 描边区分 ================= -->
-        <SolidColorBrush x:Key="AppWorkspaceBrush" Color="#F3F4F6" />
-        <SolidColorBrush x:Key="AppPanelBrush" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="AppPanelAltBrush" Color="#F7F8FA" />
-        <SolidColorBrush x:Key="AppRowHoverBrush" Color="#F2F6FA" />
-        <SolidColorBrush x:Key="AppOutlineBrush" Color="#E1E5EA" />
-        <SolidColorBrush x:Key="AppOutlineSubtleBrush" Color="#ECEEF2" />
-        <SolidColorBrush x:Key="AppOutlineStrongBrush" Color="#CFD5DD" />
+        <ResourceDictionary>
+            <!-- ================= 主题相关：表面、文字、强调与状态色 ================= -->
+            <!-- 浅色与深色各提供一套同名画刷，使用处统一用 DynamicResource 引用，由 Avalonia 按当前主题变体选取。 -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                <!-- 表面与描边：面板只靠 1px 描边区分 -->
+                <SolidColorBrush x:Key="AppWorkspaceBrush" Color="#F3F4F6" />
+                <SolidColorBrush x:Key="AppPanelBrush" Color="#FFFFFF" />
+                <SolidColorBrush x:Key="AppPanelAltBrush" Color="#F7F8FA" />
+                <SolidColorBrush x:Key="AppRowHoverBrush" Color="#F2F6FA" />
+                <SolidColorBrush x:Key="AppOutlineBrush" Color="#E1E5EA" />
+                <SolidColorBrush x:Key="AppOutlineSubtleBrush" Color="#ECEEF2" />
+                <SolidColorBrush x:Key="AppOutlineStrongBrush" Color="#CFD5DD" />
 
-        <!-- ================= 文本层级 ================= -->
-        <SolidColorBrush x:Key="AppTextBrush" Color="#1B1F24" />
-        <SolidColorBrush x:Key="AppTextStrongBrush" Color="#2B3138" />
-        <SolidColorBrush x:Key="AppTextSecondaryBrush" Color="#4B5563" />
-        <SolidColorBrush x:Key="AppMutedBrush" Color="#7A8491" />
-        <SolidColorBrush x:Key="AppPlaceholderBrush" Color="#A6AEB9" />
+                <!-- 文本层级 -->
+                <SolidColorBrush x:Key="AppTextBrush" Color="#1B1F24" />
+                <SolidColorBrush x:Key="AppTextStrongBrush" Color="#2B3138" />
+                <SolidColorBrush x:Key="AppTextSecondaryBrush" Color="#4B5563" />
+                <SolidColorBrush x:Key="AppMutedBrush" Color="#7A8491" />
+                <SolidColorBrush x:Key="AppPlaceholderBrush" Color="#A6AEB9" />
 
-        <!-- ================= 强调色与状态色 ================= -->
-        <!-- 蓝色只用于选中态、链接和开关；主操作按钮使用深色实底 -->
-        <SolidColorBrush x:Key="AppAccentBrush" Color="#2F8FE8" />
-        <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#E8F3FD" />
-        <SolidColorBrush x:Key="AppAccentBorderBrush" Color="#9CCBF5" />
-        <SolidColorBrush x:Key="AppAccentTextBrush" Color="#1769B8" />
-        <SolidColorBrush x:Key="AppPrimaryBrush" Color="#1F2328" />
-        <SolidColorBrush x:Key="AppPrimaryHoverBrush" Color="#30363D" />
-        <SolidColorBrush x:Key="AppPrimaryPressedBrush" Color="#0D1117" />
-        <SolidColorBrush x:Key="AppSuccessBrush" Color="#22B573" />
-        <SolidColorBrush x:Key="AppSuccessSoftBrush" Color="#E7F7EF" />
-        <SolidColorBrush x:Key="AppSuccessTextBrush" Color="#15803D" />
-        <SolidColorBrush x:Key="AppWarningBrush" Color="#E0A030" />
-        <SolidColorBrush x:Key="AppWarningSoftBrush" Color="#FDF4E3" />
-        <SolidColorBrush x:Key="AppWarningTextBrush" Color="#A1620A" />
-        <SolidColorBrush x:Key="AppDangerBrush" Color="#E5484D" />
-        <SolidColorBrush x:Key="AppDangerSoftBrush" Color="#FDECEC" />
-        <SolidColorBrush x:Key="AppDangerTextBrush" Color="#B4232A" />
-        <SolidColorBrush x:Key="AppNeutralSoftBrush" Color="#F1F3F6" />
+                <!-- 强调色与状态色：蓝色只用于选中态、链接和开关，主操作按钮使用实底；深色下主按钮反转为浅底深字 -->
+                <SolidColorBrush x:Key="AppAccentBrush" Color="#2F8FE8" />
+                <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#E8F3FD" />
+                <SolidColorBrush x:Key="AppAccentBorderBrush" Color="#9CCBF5" />
+                <SolidColorBrush x:Key="AppAccentTextBrush" Color="#1769B8" />
+                <SolidColorBrush x:Key="AppPrimaryBrush" Color="#1F2328" />
+                <SolidColorBrush x:Key="AppPrimaryHoverBrush" Color="#30363D" />
+                <SolidColorBrush x:Key="AppPrimaryPressedBrush" Color="#0D1117" />
+                <SolidColorBrush x:Key="AppPrimaryForegroundBrush" Color="#FFFFFF" />
+                <SolidColorBrush x:Key="AppSuccessBrush" Color="#22B573" />
+                <SolidColorBrush x:Key="AppSuccessSoftBrush" Color="#E7F7EF" />
+                <SolidColorBrush x:Key="AppSuccessTextBrush" Color="#15803D" />
+                <SolidColorBrush x:Key="AppWarningBrush" Color="#E0A030" />
+                <SolidColorBrush x:Key="AppWarningSoftBrush" Color="#FDF4E3" />
+                <SolidColorBrush x:Key="AppWarningTextBrush" Color="#A1620A" />
+                <SolidColorBrush x:Key="AppDangerBrush" Color="#E5484D" />
+                <SolidColorBrush x:Key="AppDangerSoftBrush" Color="#FDECEC" />
+                <SolidColorBrush x:Key="AppDangerTextBrush" Color="#B4232A" />
+                <SolidColorBrush x:Key="AppDangerPressedBrush" Color="#FBDADA" />
+                <SolidColorBrush x:Key="AppNeutralSoftBrush" Color="#F1F3F6" />
 
-        <!-- ================= 辅助色：区分对象类型 ================= -->
-        <SolidColorBrush x:Key="AppBlueBrush" Color="#2F8FE8" />
-        <SolidColorBrush x:Key="AppBlueSoftBrush" Color="#E8F3FD" />
-        <SolidColorBrush x:Key="AppAmberBrush" Color="#D9822B" />
-        <SolidColorBrush x:Key="AppAmberSoftBrush" Color="#FDF1E3" />
+                <!-- 辅助色：区分对象类型 -->
+                <SolidColorBrush x:Key="AppBlueBrush" Color="#2F8FE8" />
+                <SolidColorBrush x:Key="AppBlueSoftBrush" Color="#E8F3FD" />
+                <SolidColorBrush x:Key="AppAmberBrush" Color="#D9822B" />
+                <SolidColorBrush x:Key="AppAmberSoftBrush" Color="#FDF1E3" />
 
-        <!-- ================= 深色表面：日志控制台 ================= -->
-        <SolidColorBrush x:Key="AppConsoleBrush" Color="#151A21" />
-        <SolidColorBrush x:Key="AppConsoleRowHoverBrush" Color="#1E252E" />
-        <SolidColorBrush x:Key="AppConsoleSelectedBrush" Color="#14395E" />
+                <!-- 深色表面：日志控制台在两种主题下都保持深色 -->
+                <SolidColorBrush x:Key="AppConsoleBrush" Color="#151A21" />
+                <SolidColorBrush x:Key="AppConsoleRowHoverBrush" Color="#1E252E" />
+                <SolidColorBrush x:Key="AppConsoleSelectedBrush" Color="#14395E" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                <!-- 表面与描边：面板只靠 1px 描边区分 -->
+                <SolidColorBrush x:Key="AppWorkspaceBrush" Color="#141820" />
+                <SolidColorBrush x:Key="AppPanelBrush" Color="#1B2028" />
+                <SolidColorBrush x:Key="AppPanelAltBrush" Color="#212731" />
+                <SolidColorBrush x:Key="AppRowHoverBrush" Color="#272E39" />
+                <SolidColorBrush x:Key="AppOutlineBrush" Color="#2C3440" />
+                <SolidColorBrush x:Key="AppOutlineSubtleBrush" Color="#252C36" />
+                <SolidColorBrush x:Key="AppOutlineStrongBrush" Color="#3B4452" />
+
+                <!-- 文本层级 -->
+                <SolidColorBrush x:Key="AppTextBrush" Color="#E4E8EE" />
+                <SolidColorBrush x:Key="AppTextStrongBrush" Color="#EEF1F5" />
+                <SolidColorBrush x:Key="AppTextSecondaryBrush" Color="#B3BCC9" />
+                <SolidColorBrush x:Key="AppMutedBrush" Color="#8C96A4" />
+                <SolidColorBrush x:Key="AppPlaceholderBrush" Color="#5C6878" />
+
+                <!-- 强调色与状态色：蓝色只用于选中态、链接和开关，主操作按钮使用实底；深色下主按钮反转为浅底深字 -->
+                <SolidColorBrush x:Key="AppAccentBrush" Color="#4AA3F0" />
+                <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#16304A" />
+                <SolidColorBrush x:Key="AppAccentBorderBrush" Color="#2E5F8E" />
+                <SolidColorBrush x:Key="AppAccentTextBrush" Color="#7CC0F7" />
+                <SolidColorBrush x:Key="AppPrimaryBrush" Color="#E4E8EE" />
+                <SolidColorBrush x:Key="AppPrimaryHoverBrush" Color="#F0F2F5" />
+                <SolidColorBrush x:Key="AppPrimaryPressedBrush" Color="#FFFFFF" />
+                <SolidColorBrush x:Key="AppPrimaryForegroundBrush" Color="#1B1F24" />
+                <SolidColorBrush x:Key="AppSuccessBrush" Color="#3BC98A" />
+                <SolidColorBrush x:Key="AppSuccessSoftBrush" Color="#153527" />
+                <SolidColorBrush x:Key="AppSuccessTextBrush" Color="#5FD9A0" />
+                <SolidColorBrush x:Key="AppWarningBrush" Color="#E8B04A" />
+                <SolidColorBrush x:Key="AppWarningSoftBrush" Color="#3A2F16" />
+                <SolidColorBrush x:Key="AppWarningTextBrush" Color="#F0C060" />
+                <SolidColorBrush x:Key="AppDangerBrush" Color="#F0616A" />
+                <SolidColorBrush x:Key="AppDangerSoftBrush" Color="#3B1E20" />
+                <SolidColorBrush x:Key="AppDangerTextBrush" Color="#F58A8F" />
+                <SolidColorBrush x:Key="AppDangerPressedBrush" Color="#4A2427" />
+                <SolidColorBrush x:Key="AppNeutralSoftBrush" Color="#2A3039" />
+
+                <!-- 辅助色：区分对象类型 -->
+                <SolidColorBrush x:Key="AppBlueBrush" Color="#4AA3F0" />
+                <SolidColorBrush x:Key="AppBlueSoftBrush" Color="#16304A" />
+                <SolidColorBrush x:Key="AppAmberBrush" Color="#E8924A" />
+                <SolidColorBrush x:Key="AppAmberSoftBrush" Color="#3A2A18" />
+
+                <!-- 深色表面：日志控制台在两种主题下都保持深色 -->
+                <SolidColorBrush x:Key="AppConsoleBrush" Color="#0F1319" />
+                <SolidColorBrush x:Key="AppConsoleRowHoverBrush" Color="#171D25" />
+                <SolidColorBrush x:Key="AppConsoleSelectedBrush" Color="#14395E" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- ================= 主题无关：界面密度令牌 ================= -->
+            <!-- 默认为舒适值；紧凑值由 Density.Compact.axaml 中的同名资源覆盖。 -->
+            <!-- 主操作、次级与表单控件的高度 -->
+            <x:Double x:Key="AppControlHeight">38</x:Double>
+            <!-- 行内、卡片内与链接按钮的高度 -->
+            <x:Double x:Key="AppRowActionHeight">32</x:Double>
+            <!-- 表格行最小高度 -->
+            <x:Double x:Key="AppRowMinHeight">50</x:Double>
+            <!-- 设置页每一行设置项的最小高度 -->
+            <x:Double x:Key="AppSettingRowHeight">66</x:Double>
+            <!-- 面板标题栏高度 -->
+            <x:Double x:Key="AppPanelHeaderHeight">48</x:Double>
+            <!-- 窗口顶部导航栏高度 -->
+            <x:Double x:Key="AppTopbarHeight">52</x:Double>
+            <!-- 设置页内容区块之间的间距 -->
+            <x:Double x:Key="AppContentSpacing">16</x:Double>
+            <!-- 工作区四周留白 -->
+            <Thickness x:Key="AppWorkspacePadding">28,22</Thickness>
+            <!-- 网络卡片内边距 -->
+            <Thickness x:Key="AppCardPadding">18,16</Thickness>
+            <!-- 网络卡片底部间距 -->
+            <Thickness x:Key="AppCardMargin">0,0,0,10</Thickness>
+            <!-- 分组字段框内边距 -->
+            <Thickness x:Key="AppFieldBoxPadding">16,12</Thickness>
+            <!-- 表格行内边距 -->
+            <Thickness x:Key="AppTableRowPadding">20,12</Thickness>
+        </ResourceDictionary>
     </Styles.Resources>
 
     <!-- ================= 文字层级 ================= -->
@@ -118,7 +203,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineSubtleBrush}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Padding" Value="20,0" />
-        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="MinHeight" Value="{DynamicResource AppPanelHeaderHeight}" />
     </Style>
     <Style Selector="Border.panel-header > Grid">
         <Setter Property="VerticalAlignment" Value="Center" />
@@ -128,7 +213,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="6" />
-        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="Padding" Value="{DynamicResource AppFieldBoxPadding}" />
     </Style>
     <Style Selector="Border.section-divider">
         <Setter Property="Height" Value="1" />
@@ -141,7 +226,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineBrush}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Padding" Value="16,0" />
-        <Setter Property="Height" Value="52" />
+        <Setter Property="Height" Value="{DynamicResource AppTopbarHeight}" />
     </Style>
     <Style Selector="Border.statusbar">
         <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
@@ -157,8 +242,8 @@
         <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="6" />
-        <Setter Property="Padding" Value="18,16" />
-        <Setter Property="Margin" Value="0,0,0,10" />
+        <Setter Property="Padding" Value="{DynamicResource AppCardPadding}" />
+        <Setter Property="Margin" Value="{DynamicResource AppCardMargin}" />
         <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="Border.network-card:pointerover">
@@ -196,8 +281,8 @@
     <!-- ================= 按钮 ================= -->
     <!-- 主操作按钮：深色实底 -->
     <Style Selector="Button.accent">
-        <Setter Property="MinHeight" Value="38" />
-        <Setter Property="Height" Value="38" />
+        <Setter Property="MinHeight" Value="{DynamicResource AppControlHeight}" />
+        <Setter Property="Height" Value="{DynamicResource AppControlHeight}" />
         <Setter Property="Padding" Value="18,0" />
         <Setter Property="CornerRadius" Value="6" />
         <Setter Property="FontSize" Value="14" />
@@ -205,19 +290,19 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="Background" Value="{DynamicResource AppPrimaryBrush}" />
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Foreground" Value="{DynamicResource AppPrimaryForegroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource AppPrimaryBrush}" />
         <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="Button.accent:pointerover">
         <Setter Property="Background" Value="{DynamicResource AppPrimaryHoverBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource AppPrimaryHoverBrush}" />
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Foreground" Value="{DynamicResource AppPrimaryForegroundBrush}" />
     </Style>
     <Style Selector="Button.accent:pressed">
         <Setter Property="Background" Value="{DynamicResource AppPrimaryPressedBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource AppPrimaryPressedBrush}" />
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Foreground" Value="{DynamicResource AppPrimaryForegroundBrush}" />
     </Style>
     <Style Selector="Button.accent:disabled">
         <Setter Property="Background" Value="{DynamicResource AppOutlineStrongBrush}" />
@@ -227,8 +312,8 @@
 
     <!-- 次级描边按钮 -->
     <Style Selector="Button.outline">
-        <Setter Property="MinHeight" Value="38" />
-        <Setter Property="Height" Value="38" />
+        <Setter Property="MinHeight" Value="{DynamicResource AppControlHeight}" />
+        <Setter Property="Height" Value="{DynamicResource AppControlHeight}" />
         <Setter Property="Padding" Value="18,0" />
         <Setter Property="CornerRadius" Value="6" />
         <Setter Property="FontSize" Value="14" />
@@ -256,8 +341,8 @@
 
     <!-- 文字按钮：低强调操作 -->
     <Style Selector="Button.ghost">
-        <Setter Property="MinHeight" Value="38" />
-        <Setter Property="Height" Value="38" />
+        <Setter Property="MinHeight" Value="{DynamicResource AppControlHeight}" />
+        <Setter Property="Height" Value="{DynamicResource AppControlHeight}" />
         <Setter Property="Padding" Value="14,0" />
         <Setter Property="CornerRadius" Value="6" />
         <Setter Property="FontSize" Value="14" />
@@ -281,8 +366,8 @@
 
     <!-- 外部链接：透明底蓝色文字，用于关于页跳转 GitHub 主页与项目仓库 -->
     <Style Selector="Button.link">
-        <Setter Property="MinHeight" Value="32" />
-        <Setter Property="Height" Value="32" />
+        <Setter Property="MinHeight" Value="{DynamicResource AppRowActionHeight}" />
+        <Setter Property="Height" Value="{DynamicResource AppRowActionHeight}" />
         <Setter Property="Padding" Value="8,0" />
         <Setter Property="CornerRadius" Value="6" />
         <Setter Property="FontSize" Value="13" />
@@ -307,8 +392,8 @@
 
     <!-- 危险操作按钮：平时只显示文字，悬停时才出现浅红底色 -->
     <Style Selector="Button.danger">
-        <Setter Property="MinHeight" Value="38" />
-        <Setter Property="Height" Value="38" />
+        <Setter Property="MinHeight" Value="{DynamicResource AppControlHeight}" />
+        <Setter Property="Height" Value="{DynamicResource AppControlHeight}" />
         <Setter Property="Padding" Value="14,0" />
         <Setter Property="CornerRadius" Value="6" />
         <Setter Property="FontSize" Value="14" />
@@ -324,7 +409,7 @@
         <Setter Property="Foreground" Value="{DynamicResource AppDangerTextBrush}" />
     </Style>
     <Style Selector="Button.danger:pressed">
-        <Setter Property="Background" Value="#FBDADA" />
+        <Setter Property="Background" Value="{DynamicResource AppDangerPressedBrush}" />
     </Style>
     <Style Selector="Button.danger:disabled">
         <Setter Property="Foreground" Value="{DynamicResource AppPlaceholderBrush}" />
@@ -332,8 +417,8 @@
 
     <!-- 列表行内按钮：在按钮变体之后声明，覆盖为紧凑尺寸 -->
     <Style Selector="Button.row-action">
-        <Setter Property="MinHeight" Value="32" />
-        <Setter Property="Height" Value="32" />
+        <Setter Property="MinHeight" Value="{DynamicResource AppRowActionHeight}" />
+        <Setter Property="Height" Value="{DynamicResource AppRowActionHeight}" />
         <Setter Property="MinWidth" Value="56" />
         <Setter Property="Padding" Value="12,0" />
         <Setter Property="CornerRadius" Value="6" />
@@ -345,8 +430,8 @@
 
     <!-- 返回按钮：位于详情页左上角 -->
     <Style Selector="Button.back">
-        <Setter Property="MinHeight" Value="32" />
-        <Setter Property="Height" Value="32" />
+        <Setter Property="MinHeight" Value="{DynamicResource AppRowActionHeight}" />
+        <Setter Property="Height" Value="{DynamicResource AppRowActionHeight}" />
         <Setter Property="Padding" Value="10,0" />
         <Setter Property="CornerRadius" Value="6" />
         <Setter Property="FontSize" Value="13" />
@@ -364,8 +449,8 @@
 
     <!-- 卡片内快捷操作：启动为蓝色描边，停止为中性描边 -->
     <Style Selector="Button.card-action">
-        <Setter Property="MinHeight" Value="32" />
-        <Setter Property="Height" Value="32" />
+        <Setter Property="MinHeight" Value="{DynamicResource AppRowActionHeight}" />
+        <Setter Property="Height" Value="{DynamicResource AppRowActionHeight}" />
         <Setter Property="Padding" Value="14,0" />
         <Setter Property="CornerRadius" Value="6" />
         <Setter Property="FontSize" Value="13" />
@@ -399,7 +484,7 @@
 
     <!-- ================= 表单控件 ================= -->
     <Style Selector="TextBox.form">
-        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="MinHeight" Value="{DynamicResource AppControlHeight}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Padding" Value="12,8" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -416,7 +501,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
     </Style>
     <Style Selector="ComboBox.form">
-        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="MinHeight" Value="{DynamicResource AppControlHeight}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
@@ -548,8 +633,8 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{DynamicResource AppOutlineSubtleBrush}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
-        <Setter Property="Padding" Value="20,12" />
-        <Setter Property="MinHeight" Value="50" />
+        <Setter Property="Padding" Value="{DynamicResource AppTableRowPadding}" />
+        <Setter Property="MinHeight" Value="{DynamicResource AppRowMinHeight}" />
     </Style>
     <Style Selector="Border.table-row:pointerover">
         <Setter Property="Background" Value="{DynamicResource AppRowHoverBrush}" />

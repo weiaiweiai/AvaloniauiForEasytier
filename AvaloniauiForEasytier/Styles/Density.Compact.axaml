@@ -1,0 +1,17 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 紧凑密度：只覆盖 DesktopTheme.axaml 中定义的密度令牌，由 AppearanceService 在选择紧凑时合入应用资源，切回舒适时移出。 -->
+    <x:Double x:Key="AppControlHeight">32</x:Double>
+    <x:Double x:Key="AppRowActionHeight">28</x:Double>
+    <x:Double x:Key="AppRowMinHeight">42</x:Double>
+    <x:Double x:Key="AppSettingRowHeight">52</x:Double>
+    <x:Double x:Key="AppPanelHeaderHeight">40</x:Double>
+    <x:Double x:Key="AppTopbarHeight">46</x:Double>
+    <x:Double x:Key="AppContentSpacing">10</x:Double>
+    <Thickness x:Key="AppWorkspacePadding">20,14</Thickness>
+    <Thickness x:Key="AppCardPadding">14,10</Thickness>
+    <Thickness x:Key="AppCardMargin">0,0,0,6</Thickness>
+    <Thickness x:Key="AppFieldBoxPadding">12,8</Thickness>
+    <Thickness x:Key="AppTableRowPadding">20,8</Thickness>
+</ResourceDictionary>

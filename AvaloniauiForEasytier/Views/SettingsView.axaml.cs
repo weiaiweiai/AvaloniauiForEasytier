@@ -6,7 +6,7 @@ using System;
 namespace AvaloniauiForEasytier.Views;
 
 /// <summary>
-/// 应用设置视图；常规设置表单读写数据库中的全局唯一设置行。
+/// 应用设置视图；读写数据库中的全局唯一设置行，主题与界面密度在保存后立即应用到整个应用。
 /// </summary>
 public partial class SettingsView : UserControl
 {
@@ -63,11 +63,8 @@ public partial class SettingsView : UserControl
             _ => ("常规设置", "控制应用启动与后台驻留行为。")
         };
 
-        // 尚未生效的说明只在涉及未实现能力的类别下显示。
-        PendingFeatureText.IsVisible = categoryKey != "notification";
-        PendingFeatureText.Text = categoryKey == "appearance"
-            ? "主题和界面密度目前仅保存设置值，动态切换尚未接入。"
-            : "托盘驻留和更新检查目前仅保存设置值，实际行为尚未接入。";
+        // 外观设置的主题与密度已即时生效，尚未生效的说明只在仍含未实现能力的常规类别下显示。
+        PendingFeatureText.IsVisible = categoryKey == "general";
 
         foreach (var button in GetCategoryButtons())
         {
@@ -174,11 +171,31 @@ public partial class SettingsView : UserControl
                 LaunchAtLoginToggle.IsChecked = settings.LaunchAtLogin;
                 SettingsStatusText.Text = $"设置已保存，但开机启动未能应用：{launchAtLoginFailure}";
             }
+
+            // 外观应用放在状态提示之后，失败时在原提示后追加说明而不覆盖。
+            ApplyAppearance(settings);
         }
         catch (Exception exception)
         {
             SettingsStatusText.Text = "设置保存失败，请查看日志";
             ApplicationLogging.GetLogger(nameof(SettingsView)).Error(exception, "保存应用设置失败");
+        }
+    }
+
+    /// <summary>
+    /// 把刚保存的主题与界面密度应用到当前进程；应用失败只提示并记录日志，不影响已保存的设置。
+    /// </summary>
+    /// <param name="settings">已保存的应用设置，类型为 ApplicationSettings，不可为空，必填。</param>
+    private void ApplyAppearance(ApplicationSettings settings)
+    {
+        try
+        {
+            AppearanceService.Apply(settings);
+        }
+        catch (Exception exception)
+        {
+            SettingsStatusText.Text += "；外观未能立即应用";
+            ApplicationLogging.GetLogger(nameof(SettingsView)).Error(exception, "应用外观设置失败");
         }
     }
 

@@ -67,7 +67,7 @@
         </Border>
 
         <!-- 工作区：页面直接落在工作区底色上，由页面自身的面板承载描边 -->
-        <Border Grid.Row="1" Padding="28,22">
+        <Border Grid.Row="1" Padding="{DynamicResource AppWorkspacePadding}">
             <ContentControl x:Name="PageHost" />
         </Border>
 
