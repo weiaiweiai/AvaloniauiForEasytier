@@ -3,6 +3,7 @@
                  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                  xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
+                 xmlns:controls="using:AvaloniauiForEasytier.Controls"
                  x:Class="AvaloniauiForEasytier.Views.ModeSelectionWindow"
                  mc:Ignorable="d"
                  d:DesignWidth="560"
@@ -11,16 +12,24 @@
                  Width="560"
                  SizeToContent="Height"
                  CanResize="False"
-                 IsTitleBarVisible="True"
+                 IsTitleBarVisible="False"
+                 WindowDecorations="None"
                  WindowStartupLocation="CenterScreen"
                  Background="{DynamicResource AppWorkspaceBrush}">
 
+    <DockPanel>
+        <!-- 自绘标题条：标题与关闭按钮，兼作拖动区 -->
+        <Border DockPanel.Dock="Top" Height="36" Padding="14,0,6,0"
+                Background="{DynamicResource AppPanelBrush}"
+                BorderBrush="{DynamicResource AppOutlineBrush}" BorderThickness="0,0,0,1">
+            <controls:CaptionBar>
+                <TextBlock Classes="row-title" VerticalAlignment="Center" Text="选择界面模式" />
+            </controls:CaptionBar>
+        </Border>
+
     <!-- 两个整行可点的单选项加一个进入按钮；未选择时进入按钮禁用 -->
-    <StackPanel Margin="28,24" Spacing="14">
-        <StackPanel Spacing="4">
-            <TextBlock Classes="page-title" FontSize="22" Text="选择界面模式" />
-            <TextBlock Classes="page-caption" TextWrapping="Wrap" Text="请选择界面模式。选择会被记住，下次启动直接进入；之后可在“设置 → 常规”中更改。" />
-        </StackPanel>
+    <StackPanel Margin="28,20,28,24" Spacing="14">
+        <TextBlock Classes="page-caption" TextWrapping="Wrap" Text="请选择界面模式。选择会被记住，下次启动直接进入；之后可在“设置 → 常规”中更改。" />
 
         <!-- 简单模式：只能通过房间对接码连接 -->
         <RadioButton x:Name="SimpleModeOption" Classes="mode-option">
@@ -47,4 +56,5 @@
                     IsEnabled="False" IsDefault="True" Content="进入" />
         </Grid>
     </StackPanel>
+    </DockPanel>
 </suki:SukiWindow>

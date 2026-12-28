@@ -906,6 +906,39 @@
         <Setter Property="Foreground" Value="{DynamicResource AppAccentTextBrush}" />
     </Style>
 
+    <!-- ================= 无边框窗口的标题栏按钮 ================= -->
+    <!-- 标题条右侧的窗口按钮：透明底方形，悬停浅底；关闭按钮悬停为红色实底 -->
+    <Style Selector="Button.caption">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinWidth" Value="36" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.caption:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppNeutralSoftBrush}" />
+    </Style>
+    <Style Selector="Button.caption PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.caption:pointerover PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+    </Style>
+    <Style Selector="Button.caption.close:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppDangerBrush}" />
+    </Style>
+    <Style Selector="Button.caption.close:pointerover PathIcon">
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
     <!-- ================= 状态与空状态 ================= -->
     <Style Selector="TextBlock.status-text">
         <Setter Property="FontSize" Value="12" />

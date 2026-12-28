@@ -3,6 +3,7 @@
                  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                  xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
+                 xmlns:controls="using:AvaloniauiForEasytier.Controls"
                  x:Class="AvaloniauiForEasytier.MainWindow"
                  mc:Ignorable="d"
                  d:DesignWidth="1280"
@@ -14,12 +15,14 @@
                  MinHeight="650"
                  Background="{DynamicResource AppWorkspaceBrush}"
                  CanResize="True"
-                 IsTitleBarVisible="True"
+                 IsTitleBarVisible="False"
+                 WindowDecorations="None"
                  WindowStartupLocation="CenterScreen">
 
     <Grid Background="{DynamicResource AppWorkspaceBrush}" RowDefinitions="Auto,*,Auto">
-        <!-- 顶部导航栏：应用标识与页面标签 -->
+        <!-- 顶部导航栏：应用标识与页面标签；无标题栏时兼作拖动区并在右侧承载窗口按钮 -->
         <Border Grid.Row="0" Classes="topbar">
+            <controls:CaptionBar>
             <Grid ColumnDefinitions="Auto,*">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" Margin="0,0,18,0" VerticalAlignment="Center">
                     <Image Width="30" Height="30" Source="avares://AvaloniauiForEasytier/Assets/logo-mark.png" />
@@ -64,6 +67,7 @@
                     </Button>
                 </StackPanel>
             </Grid>
+            </controls:CaptionBar>
         </Border>
 
         <!-- 工作区：页面直接落在工作区底色上，由页面自身的面板承载描边 -->

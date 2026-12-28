@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform;
 using AvaloniauiForEasytier;
+using AvaloniauiForEasytier.Platform;
 using SukiUI.Controls;
 using System;
 
@@ -25,6 +26,8 @@ public partial class ModeSelectionWindow : SukiWindow
         // 窗口图标与主窗口一致，使用深色底版本。
         using var iconStream = AssetLoader.Open(new Uri("avares://AvaloniauiForEasytier/Assets/logo-tile.png"));
         Icon = new WindowIcon(iconStream);
+        // 无边框窗口：去掉系统装饰后由自绘标题栏拖动，最大化区域由 BorderlessWindow 补齐。
+        BorderlessWindow.Attach(this);
         SimpleModeOption.IsCheckedChanged += Option_IsCheckedChanged;
         ComplexModeOption.IsCheckedChanged += Option_IsCheckedChanged;
         ConfirmButton.Click += ConfirmButton_Click;

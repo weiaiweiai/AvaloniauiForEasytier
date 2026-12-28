@@ -3,6 +3,7 @@
                  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                  xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
+                 xmlns:controls="using:AvaloniauiForEasytier.Controls"
                  x:Class="AvaloniauiForEasytier.FloatingWindow"
                  mc:Ignorable="d"
                  d:DesignWidth="380"
@@ -13,26 +14,27 @@
                  MinWidth="360"
                  MinHeight="440"
                  CanResize="True"
-                 IsTitleBarVisible="True"
+                 IsTitleBarVisible="False"
+                 WindowDecorations="None"
                  Topmost="True"
                  WindowStartupLocation="CenterScreen"
                  Background="{DynamicResource AppWorkspaceBrush}">
 
     <!-- 简单模式主窗口：窄而高的悬浮面板，只有房间连接；服务器、日志、设置和关于从底栏以独立窗口打开 -->
     <Grid RowDefinitions="Auto,*,Auto" Background="{DynamicResource AppWorkspaceBrush}">
-        <!-- 顶部品牌条：应用标识与模式标记 -->
-        <Border Grid.Row="0" Height="40" Padding="14,0"
+        <!-- 顶部品牌条：兼作无标题栏窗口的拖动区与窗口按钮栏 -->
+        <Border Grid.Row="0" Height="40" Padding="14,0,6,0"
                 Background="{DynamicResource AppPanelBrush}"
                 BorderBrush="{DynamicResource AppOutlineBrush}" BorderThickness="0,0,0,1">
-            <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <controls:CaptionBar>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <Image Width="22" Height="22" Source="avares://AvaloniauiForEasytier/Assets/logo-mark.png" />
                     <TextBlock FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource AppTextBrush}" Text="EasyTier" />
+                    <Border Classes="badge" Padding="8,3" VerticalAlignment="Center">
+                        <TextBlock Text="简单模式" />
+                    </Border>
                 </StackPanel>
-                <Border Grid.Column="1" Classes="badge" Padding="8,3" VerticalAlignment="Center">
-                    <TextBlock Text="简单模式" />
-                </Border>
-            </Grid>
+            </controls:CaptionBar>
         </Border>
 
         <!-- 主体：紧凑房间面板与最近活动，内容超出时纵向滚动 -->

@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using AvaloniauiForEasytier.Platform;
 using AvaloniauiForEasytier.Services;
 using AvaloniauiForEasytier.Styles;
 using AvaloniauiForEasytier.Views;
@@ -51,6 +52,8 @@ public partial class MainWindow : SukiWindow
         using var iconStream = AssetLoader.Open(new Uri("avares://AvaloniauiForEasytier/Assets/logo-tile.png"));
         Icon = new WindowIcon(iconStream);
         RegisterUiEvents();
+        // 无边框窗口：去掉系统装饰后由自绘标题栏拖动，缩放手柄与最大化区域由 BorderlessWindow 补齐。
+        BorderlessWindow.Attach(this);
         _runtimeManager.StatusChanged += RuntimeManager_StatusChanged;
         _roomService.StatusChanged += RoomService_StatusChanged;
         UpdateStatusBar();

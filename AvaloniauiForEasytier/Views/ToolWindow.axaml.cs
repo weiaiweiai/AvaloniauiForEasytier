@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using AvaloniauiForEasytier.Platform;
 using SukiUI.Controls;
 using System;
 
@@ -28,7 +29,10 @@ public partial class ToolWindow : SukiWindow
         Title = title;
         Width = width;
         Height = height;
+        TitleText.Text = title;
         PageHost.Child = content ?? throw new ArgumentNullException(nameof(content));
+        // 无边框窗口：去掉系统装饰后由自绘标题栏拖动，缩放手柄与最大化区域由 BorderlessWindow 补齐。
+        BorderlessWindow.Attach(this);
     }
 
     /// <summary>
